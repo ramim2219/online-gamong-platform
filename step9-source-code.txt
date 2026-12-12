@@ -1,0 +1,1957 @@
+﻿
+========== app/layout.tsx ==========
+
+import type { Metadata } from "next";
+
+import "./globals.css";
+
+import { siteConfig } from "@/config/site";
+import AppShell from "@/components/layout/AppShell";
+import Footer from "@/components/layout/Footer";
+
+export const metadata: Metadata = {
+  title: {
+    default: `${siteConfig.name} - Play Free Online Games`,
+    template: `%s | ${siteConfig.name}`,
+  },
+
+  description: siteConfig.description,
+
+  keywords: [
+    "online games",
+    "free games",
+    "browser games",
+    "HTML5 games",
+    "2D games",
+    "3D games",
+    "arcade games",
+    "puzzle games",
+    "racing games",
+    "casual games",
+  ],
+
+  applicationName: siteConfig.name,
+
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang={siteConfig.locale}
+      data-scroll-behavior="smooth"
+    >
+      <body className="min-h-screen antialiased">
+        <AppShell footer={<Footer />}>
+          {children}
+        </AppShell>
+      </body>
+    </html>
+  );
+}
+
+========== app/globals.css ==========
+
+@import "tailwindcss";
+
+/* ========================================
+   GAMING PLATFORM DESIGN TOKENS
+======================================== */
+
+:root {
+  color-scheme: dark;
+
+  --background: #0b0f19;
+  --foreground: #f8fafc;
+
+  --surface: #111827;
+  --card: #1a2235;
+  --border: #263247;
+
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+
+  --secondary: #3b82f6;
+  --accent: #22d3ee;
+
+  --muted: #94a3b8;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+}
+
+/* ========================================
+   TAILWIND CSS V4 THEME
+======================================== */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-border: var(--border);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+
+  --color-muted: var(--muted);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+/* ========================================
+   GLOBAL STYLES
+======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ========================================
+   CUSTOM SCROLLBAR
+======================================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* ========================================
+   TEXT SELECTION
+======================================== */
+
+::selection {
+  background: var(--primary);
+  color: white;
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ========================================
+   WEBSITE LAYOUT
+======================================== */
+
+html,
+body {
+  width: 100%;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+/* ========================================
+   MOBILE BOTTOM NAVIGATION SPACE
+======================================== */
+
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: calc(
+      4rem + env(safe-area-inset-bottom)
+    );
+  }
+}
+
+/* ========================================
+   SEARCH INPUT
+======================================== */
+
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* ========================================
+   MOBILE DIALOG
+======================================== */
+
+dialog:not([open]) {
+  display: none;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* ========================================
+   RESPONSIVE MEDIA
+======================================== */
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ========================================
+   STEP 9: RESPONSIVE FOUNDATION
+======================================== */
+
+html {
+  width: 100%;
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Responsive media */
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Prevent flex and grid content overflow */
+
+.responsive-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Mobile safe area utilities */
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-area-left {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+.safe-area-right {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Accessible touch targets */
+
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Prevent accidental text selection in games */
+
+.game-interactive {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Responsive game viewport */
+
+.game-viewport {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Horizontal scrolling containers */
+
+.horizontal-scroll {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+/* Touch devices */
+
+@media (pointer: coarse) {
+  .touch-target {
+    min-width: 48px;
+    min-height: 48px;
+  }
+}
+
+/* Small mobile devices */
+
+@media (max-width: 359px) {
+  .game-viewport {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .responsive-animation {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+========== components/layout/AppShell.tsx ==========
+
+"use client";
+
+import { useCallback, useState } from "react";
+import type { ReactNode } from "react";
+
+import Header from "@/components/layout/Header";
+import Sidebar from "@/components/layout/Sidebar";
+import MobileMenu from "@/components/layout/MobileMenu";
+import MobileNav from "@/components/layout/MobileNav";
+
+interface AppShellProps {
+  children: ReactNode;
+  footer: ReactNode;
+}
+
+export default function AppShell({
+  children,
+  footer,
+}: AppShellProps) {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] =
+    useState(false);
+
+  const openMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(true);
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(false);
+  }, []);
+
+  return (
+    <div className="min-h-dvh bg-background text-foreground">
+
+      {/* Accessibility Skip Link */}
+      <a
+        href="#main-content"
+        className="
+          fixed left-4 top-4 z-50
+          -translate-y-24 rounded-lg
+          bg-primary px-4 py-2 text-white
+          focus:translate-y-0
+        "
+      >
+        Skip to content
+      </a>
+
+      {/* Global Header */}
+      <Header onMenuClick={openMobileMenu} />
+
+      {/* Main Website Layout */}
+      <div className="flex min-h-[calc(100dvh-4rem)] lg:min-h-[calc(100dvh-5rem)]">
+
+        {/* Desktop Sidebar */}
+        <Sidebar />
+
+        {/* Dynamic Page Content */}
+        <div className="flex min-w-0 flex-1 flex-col">
+
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex-1"
+          >
+            {children}
+          </main>
+
+          {/* Global Footer */}
+          {footer}
+
+        </div>
+
+      </div>
+
+      {/* Mobile Drawer */}
+      <MobileMenu
+        isOpen={isMobileMenuOpen}
+        onClose={closeMobileMenu}
+      />
+
+      {/* Mobile Bottom Navigation */}
+      <MobileNav />
+
+    </div>
+  );
+}
+
+========== components/layout/Header.tsx ==========
+
+"use client";
+
+import Link from "next/link";
+import {
+  Menu,
+  Search,
+  Heart,
+  History,
+  X,
+} from "lucide-react";
+import { useState } from "react";
+
+import Logo from "@/components/shared/Logo";
+import SearchBar from "@/components/shared/SearchBar";
+
+interface HeaderProps {
+  onMenuClick: () => void;
+}
+
+export default function Header({
+  onMenuClick,
+}: HeaderProps) {
+  const [showMobileSearch, setShowMobileSearch] =
+    useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-xl">
+
+      <div className="flex h-16 items-center gap-3 px-3 sm:gap-5 sm:px-6 lg:h-20">
+
+        {/* Mobile Menu Button */}
+        <button
+          type="button"
+          onClick={onMenuClick}
+          aria-label="Open navigation menu"
+          aria-haspopup="dialog"
+          className="
+            flex h-10 w-10 shrink-0 items-center
+            justify-center rounded-xl
+            text-muted hover:bg-card
+            hover:text-foreground lg:hidden
+          "
+        >
+          <Menu size={24} />
+        </button>
+
+        {/* Website Logo */}
+        <div className="min-w-0 shrink-0">
+          <Logo />
+        </div>
+
+        {/* Desktop Search */}
+        <div className="mx-auto hidden w-full max-w-xl md:block">
+          <SearchBar />
+        </div>
+
+        {/* Header Actions */}
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+
+          {/* Mobile Search */}
+          <button
+            type="button"
+            onClick={() =>
+              setShowMobileSearch(!showMobileSearch)
+            }
+            aria-label="Toggle search"
+            aria-expanded={showMobileSearch}
+            className="
+              flex h-10 w-10 items-center
+              justify-center rounded-xl
+              text-muted hover:bg-card
+              hover:text-foreground md:hidden
+            "
+          >
+            {showMobileSearch ? (
+              <X size={22} />
+            ) : (
+              <Search size={22} />
+            )}
+          </button>
+
+          {/* Favorites */}
+          <Link
+            href="/favorites"
+            aria-label="Favorites"
+            title="Favorites"
+            className="
+              hidden h-11 w-11 items-center
+              justify-center rounded-xl
+              border border-border bg-card
+              text-muted hover:border-primary
+              hover:text-foreground sm:flex
+            "
+          >
+            <Heart size={21} />
+          </Link>
+
+          {/* Recently Played */}
+          <Link
+            href="/recently-played"
+            aria-label="Recently played"
+            title="Recently played"
+            className="
+              hidden h-11 w-11 items-center
+              justify-center rounded-xl
+              border border-border bg-card
+              text-muted hover:border-primary
+              hover:text-foreground lg:flex
+            "
+          >
+            <History size={21} />
+          </Link>
+
+        </div>
+      </div>
+
+      {/* Expandable Mobile Search */}
+      {showMobileSearch && (
+        <div className="border-t border-border p-3 md:hidden">
+          <SearchBar
+            onSearch={() => setShowMobileSearch(false)}
+          />
+        </div>
+      )}
+
+    </header>
+  );
+}
+
+========== components/layout/Sidebar.tsx ==========
+
+"use client";
+
+import { Suspense } from "react";
+import { Gamepad2 } from "lucide-react";
+
+import {
+  mainNavigation,
+  personalNavigation,
+} from "@/config/navigation";
+
+import NavItem from "@/components/layout/NavItem";
+
+interface SidebarContentProps {
+  onNavigate?: () => void;
+}
+
+function NavigationSkeleton() {
+  return (
+    <div className="space-y-2" aria-hidden="true">
+      {Array.from({ length: 7 }).map((_, index) => (
+        <div
+          key={index}
+          className="h-11 animate-pulse rounded-xl bg-card"
+        />
+      ))}
+    </div>
+  );
+}
+
+export function SidebarContent({
+  onNavigate,
+}: SidebarContentProps) {
+  return (
+    <div className="flex min-h-full flex-col p-4">
+
+      <Suspense fallback={<NavigationSkeleton />}>
+
+        {/* Main Navigation */}
+        <nav aria-label="Discover navigation">
+          <h2 className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-muted">
+            Discover
+          </h2>
+
+          <div className="space-y-1">
+            {mainNavigation.map((item) => (
+              <NavItem
+                key={item.href}
+                label={item.label}
+                href={item.href}
+                icon={item.icon}
+                onClick={onNavigate}
+              />
+            ))}
+          </div>
+        </nav>
+
+        <div className="my-6 border-t border-border" />
+
+        {/* Personal Navigation */}
+        <nav aria-label="Personal library">
+          <h2 className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-muted">
+            Your Library
+          </h2>
+
+          <div className="space-y-1">
+            {personalNavigation.map((item) => (
+              <NavItem
+                key={item.href}
+                label={item.label}
+                href={item.href}
+                icon={item.icon}
+                onClick={onNavigate}
+              />
+            ))}
+          </div>
+        </nav>
+
+      </Suspense>
+
+      {/* Sidebar Information Card */}
+      <div className="mt-auto pt-8">
+        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
+
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-violet-400">
+            <Gamepad2 size={22} />
+          </div>
+
+          <h3 className="text-sm font-semibold text-foreground">
+            Free to Play
+          </h3>
+
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            No downloads. No registration.
+            Just open your browser and play.
+          </p>
+
+        </div>
+      </div>
+
+    </div>
+  );
+}
+
+export default function Sidebar() {
+  return (
+    <aside
+      className="
+        sticky top-20 hidden
+        h-[calc(100dvh-5rem)] w-64 shrink-0
+        self-start overflow-y-auto
+        border-r border-border
+        bg-surface lg:block
+      "
+    >
+      <SidebarContent />
+    </aside>
+  );
+}
+
+========== components/layout/MobileMenu.tsx ==========
+
+"use client";
+
+import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
+
+import Logo from "@/components/shared/Logo";
+import { SidebarContent } from "@/components/layout/Sidebar";
+
+interface MobileMenuProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export default function MobileMenu({
+  isOpen,
+  onClose,
+}: MobileMenuProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (!dialog) return;
+
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+    }
+
+    if (!isOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+
+    function handleResize(event: MediaQueryListEvent) {
+      if (event.matches) {
+        onClose();
+      }
+    }
+
+    mediaQuery.addEventListener("change", handleResize);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleResize);
+    };
+  }, [onClose]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label="Mobile navigation menu"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+      className="
+        fixed inset-0 m-0
+        h-dvh max-h-none w-full max-w-none
+        border-none bg-transparent p-0
+        backdrop:bg-black/60
+        backdrop:backdrop-blur-sm
+      "
+    >
+      <div className="flex h-full w-[min(320px,90vw)] flex-col border-r border-border bg-surface shadow-2xl">
+
+        {/* Drawer Header */}
+        <div className="flex h-20 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
+
+          <Logo />
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close navigation menu"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-card hover:text-foreground"
+          >
+            <X size={22} />
+          </button>
+
+        </div>
+
+        {/* Drawer Navigation */}
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <SidebarContent onNavigate={onClose} />
+        </div>
+
+      </div>
+    </dialog>
+  );
+}
+
+========== components/layout/Footer.tsx ==========
+
+import Link from "next/link";
+import { Gamepad2 } from "lucide-react";
+
+import { siteConfig } from "@/config/site";
+import { footerNavigation } from "@/config/navigation";
+import Container from "@/components/shared/Container";
+
+export default function Footer() {
+  const currentYear = 2026;
+
+  return (
+    <footer className="border-t border-border bg-surface">
+
+      <Container className="py-10">
+
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3">
+
+          {/* Website Information */}
+          <div>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-3"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white">
+                <Gamepad2 size={23} />
+              </div>
+
+              <span className="text-lg font-bold text-foreground">
+                {siteConfig.name}
+              </span>
+            </Link>
+
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
+              Discover and play free online 2D and 3D games
+              directly in your browser. No downloads,
+              no registration. Just play and have fun.
+            </p>
+          </div>
+
+          {/* Quick Links */}
+          <div>
+            <h2 className="mb-4 text-sm font-semibold text-foreground">
+              Quick Links
+            </h2>
+
+            <nav
+              aria-label="Footer quick links"
+              className="flex flex-col items-start gap-3"
+            >
+              <Link
+                href="/games"
+                className="text-sm text-muted hover:text-violet-400"
+              >
+                All Games
+              </Link>
+
+              <Link
+                href="/games?type=2d"
+                className="text-sm text-muted hover:text-violet-400"
+              >
+                2D Games
+              </Link>
+
+              <Link
+                href="/games?type=3d"
+                className="text-sm text-muted hover:text-violet-400"
+              >
+                3D Games
+              </Link>
+
+              <Link
+                href="/categories"
+                className="text-sm text-muted hover:text-violet-400"
+              >
+                Categories
+              </Link>
+            </nav>
+          </div>
+
+          {/* Legal Links */}
+          <div>
+            <h2 className="mb-4 text-sm font-semibold text-foreground">
+              Information
+            </h2>
+
+            <nav
+              aria-label="Footer information"
+              className="flex flex-col items-start gap-3"
+            >
+              {footerNavigation.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-sm text-muted hover:text-violet-400"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+        </div>
+
+        {/* Copyright */}
+        <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+
+          <p>
+            Â© {currentYear} {siteConfig.name}.
+            All rights reserved.
+          </p>
+
+          <p>
+            Play. Enjoy. Repeat.
+          </p>
+
+        </div>
+
+      </Container>
+    </footer>
+  );
+}
+
+========== components/shared/SearchBar.tsx ==========
+
+"use client";
+
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { Search, X } from "lucide-react";
+
+interface SearchBarProps {
+  className?: string;
+  onSearch?: () => void;
+}
+
+export default function SearchBar({
+  className = "",
+  onSearch,
+}: SearchBarProps) {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const searchQuery = query.trim();
+
+    if (!searchQuery) {
+      router.push("/search");
+    } else {
+      router.push(
+        `/search?q=${encodeURIComponent(searchQuery)}`
+      );
+    }
+
+    onSearch?.();
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      role="search"
+      className={`relative w-full ${className}`}
+    >
+      <Search
+        size={19}
+        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+      />
+
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Search games..."
+        aria-label="Search games"
+        maxLength={100}
+        className="
+          h-11 w-full rounded-xl
+          border border-border
+          bg-card pl-11 pr-20
+          text-sm text-foreground
+          outline-none
+          placeholder:text-muted
+          focus:border-primary
+          focus:ring-2 focus:ring-primary/20
+        "
+      />
+
+      {query && (
+        <button
+          type="button"
+          onClick={() => setQuery("")}
+          aria-label="Clear search"
+          className="absolute right-11 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:text-foreground"
+        >
+          <X size={16} />
+        </button>
+      )}
+
+      <button
+        type="submit"
+        aria-label="Submit search"
+        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-primary p-2 text-white hover:bg-primary-hover"
+      >
+        <Search size={16} />
+      </button>
+    </form>
+  );
+}
+
+========== components/layout/SearchBar.tsx ==========
+
+"use client";
+
+import {
+  useState,
+  type FormEvent,
+} from "react";
+
+import {
+  useRouter,
+} from "next/navigation";
+
+import {
+  Search,
+} from "lucide-react";
+
+interface SearchBarProps {
+  className?: string;
+}
+
+export default function SearchBar({
+  className = "",
+}: SearchBarProps) {
+  const router = useRouter();
+
+  const [query, setQuery] =
+    useState("");
+
+  function handleSubmit(
+    event: FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    const normalizedQuery =
+      query.trim();
+
+    if (!normalizedQuery) {
+      router.push("/games");
+      return;
+    }
+
+    const params = new URLSearchParams();
+
+    params.set("q", normalizedQuery);
+
+    router.push(
+      `/search?${params.toString()}`
+    );
+  }
+
+  return (
+    <form
+      role="search"
+      onSubmit={handleSubmit}
+      className={`relative flex w-full items-center ${className}`}
+    >
+      <Search
+        size={18}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3 text-muted"
+      />
+
+      <input
+        type="search"
+        value={query}
+        maxLength={100}
+        onChange={(event) =>
+          setQuery(event.target.value)
+        }
+        placeholder="Search games..."
+        aria-label="Search games"
+        className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-12 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 [&::-webkit-search-cancel-button]:hidden"
+      />
+
+      <button
+        type="submit"
+        aria-label="Submit game search"
+        className="absolute right-1.5 flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white transition-colors hover:bg-primary-hover"
+      >
+        <Search size={16} />
+      </button>
+    </form>
+  );
+}
+
+========== components/home/HeroSection.tsx ==========
+File not found
+
+========== components/home/CategorySection.tsx ==========
+
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+
+import { categories } from "@/data/categories";
+
+import {
+  getCategoryColor,
+} from "@/constants/category-icons";
+
+import CategoryIcon from "@/components/shared/CategoryIcon";
+import SectionHeader from "@/components/shared/SectionHeader";
+
+export default function CategorySection() {
+  return (
+    <section>
+      <SectionHeader
+        title="Explore Categories"
+        description="Discover your favorite type of game."
+        href="/categories"
+      />
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
+
+        {categories.map((category) => {
+          const color = getCategoryColor(
+            category.slug
+          );
+
+          return (
+            <Link
+              key={category.id}
+              href={`/categories/${category.slug}`}
+              className="group relative flex min-w-0 flex-col items-center rounded-2xl border border-border bg-surface px-3 py-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-card"
+            >
+              <ArrowUpRight
+                size={14}
+                className="absolute right-3 top-3 text-muted opacity-0 transition-opacity group-hover:opacity-100"
+              />
+
+              <div
+                className={`flex h-12 w-12 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${color}`}
+              >
+                <CategoryIcon
+                  icon={category.icon}
+                  size={25}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+              </div>
+
+              <h3 className="mt-3 text-sm font-semibold text-foreground transition-colors group-hover:text-violet-400">
+                {category.name}
+              </h3>
+
+              <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted">
+                {category.description}
+              </p>
+            </Link>
+          );
+        })}
+
+      </div>
+    </section>
+  );
+}
+
+========== components/games/GameCard.tsx ==========
+
+import Link from "next/link";
+
+import {
+  ArrowUpRight,
+  Clock3,
+  Play,
+} from "lucide-react";
+
+import type { Game } from "@/types/game";
+
+import GameThumbnail from "@/components/games/GameThumbnail";
+
+interface GameCardProps {
+  game: Game;
+}
+
+const difficultyColors = {
+  easy: "text-emerald-400",
+  medium: "text-amber-400",
+  hard: "text-rose-400",
+};
+
+export default function GameCard({
+  game,
+}: GameCardProps) {
+  if (game.status === "draft") {
+    return null;
+  }
+
+  const isPlayable =
+    game.status === "published";
+
+  return (
+    <Link
+      href={`/games/${game.slug}`}
+      aria-label={
+        isPlayable
+          ? `Play ${game.title}`
+          : `View ${game.title} details`
+      }
+      className="group flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface p-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5"
+    >
+      <GameThumbnail game={game} />
+
+      <div className="flex flex-1 flex-col px-1 pb-1 pt-3">
+
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="truncate text-sm font-bold text-foreground transition-colors group-hover:text-violet-400 sm:text-base">
+            {game.title}
+          </h3>
+
+          <ArrowUpRight
+            size={17}
+            className="shrink-0 text-muted transition-colors group-hover:text-violet-400"
+          />
+        </div>
+
+        <p className="mt-1.5 line-clamp-2 min-h-9 text-xs leading-relaxed text-muted">
+          {game.description}
+        </p>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+          <span className="rounded-md bg-card px-2 py-1 capitalize text-muted">
+            {game.category}
+          </span>
+
+          <span
+            className={`rounded-md bg-card px-2 py-1 capitalize ${difficultyColors[game.difficulty]}`}
+          >
+            {game.difficulty}
+          </span>
+        </div>
+
+        <div className="mt-auto pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+
+            {isPlayable ? (
+              <>
+                <span className="text-xs font-medium text-emerald-400">
+                  Free to Play
+                </span>
+
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-violet-400">
+                  <Play size={13} />
+                  Play Now
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400">
+                  <Clock3 size={14} />
+                  Coming Soon
+                </span>
+
+                <span className="text-xs font-medium text-violet-400">
+                  Details
+                </span>
+              </>
+            )}
+
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+========== components/games/GameThumbnail.tsx ==========
+
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+
+import type { Game } from "@/types/game";
+
+import {
+  gameArtwork,
+  categoryArtwork,
+} from "@/constants/game-artwork";
+
+interface GameThumbnailProps {
+  game: Game;
+}
+
+function ThumbnailImage({
+  game,
+}: GameThumbnailProps) {
+  const [hasError, setHasError] = useState(false);
+
+  const artwork =
+    gameArtwork[game.slug] ??
+    categoryArtwork[game.category];
+
+  const showImage =
+    game.status === "published" &&
+    Boolean(game.thumbnail) &&
+    !hasError;
+
+  return (
+    <div
+      className={`
+        relative aspect-[16/10] overflow-hidden
+        rounded-xl bg-linear-to-br
+        ${artwork.gradient}
+      `}
+    >
+      {/* Default Artwork */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 flex items-center justify-center"
+      >
+        <span className="text-6xl drop-shadow-2xl transition-transform duration-500 group-hover:scale-110 sm:text-7xl">
+          {artwork.emoji}
+        </span>
+      </div>
+
+      {/* Actual Thumbnail */}
+      {showImage && (
+        <Image
+          src={game.thumbnail}
+          alt={`${game.title} thumbnail`}
+          fill
+          unoptimized
+          sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 20vw"
+          onError={() => setHasError(true)}
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      )}
+
+      {/* Bottom Gradient */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent"
+      />
+
+      {/* Game Type */}
+      <span className="absolute left-2.5 top-2.5 rounded-md border border-white/15 bg-black/50 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+        {game.type}
+      </span>
+
+      {/* Game Status */}
+      {game.status === "coming-soon" && (
+        <span className="absolute right-2.5 top-2.5 rounded-md bg-amber-400 px-2 py-1 text-[10px] font-bold text-black">
+          Coming Soon
+        </span>
+      )}
+
+      {game.status === "draft" && (
+        <span className="absolute right-2.5 top-2.5 rounded-md bg-slate-600 px-2 py-1 text-[10px] font-bold text-white">
+          Draft
+        </span>
+      )}
+    </div>
+  );
+}
+
+export default function GameThumbnail({
+  game,
+}: GameThumbnailProps) {
+  return (
+    <ThumbnailImage
+      key={`${game.id}:${game.thumbnail}`}
+      game={game}
+    />
+  );
+}
+
+========== components/games/GamePlayer.tsx ==========
+
+import Link from "next/link";
+
+import {
+  Gamepad2,
+  Clock3,
+  ArrowRight,
+} from "lucide-react";
+
+import type { Game } from "@/types/game";
+
+interface GamePlayerProps {
+  game: Game;
+}
+
+export default function GamePlayer({
+  game,
+}: GamePlayerProps) {
+  const isComingSoon =
+    game.status === "coming-soon";
+
+  return (
+    <section
+      aria-label={`${game.title} game area`}
+      className="overflow-hidden rounded-2xl border border-border bg-surface"
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2">
+          <Gamepad2
+            size={19}
+            className="text-violet-400"
+          />
+
+          <span className="text-sm font-semibold text-foreground">
+            {game.title}
+          </span>
+        </div>
+
+        <span className="rounded-md bg-card px-2.5 py-1 text-xs uppercase text-muted">
+          {game.type}
+        </span>
+      </div>
+
+      <div className="relative isolate flex min-h-[300px] flex-col items-center justify-center overflow-hidden bg-[#090d16] px-5 py-12 text-center sm:min-h-[400px] lg:min-h-[460px]">
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute h-64 w-64 rounded-full bg-primary/10 blur-3xl"
+        />
+
+        <div className="relative flex flex-col items-center">
+
+          <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-3xl border border-primary/25 bg-primary/10 text-violet-400">
+            <Gamepad2
+              size={48}
+              strokeWidth={1.5}
+            />
+          </div>
+
+          <h2 className="text-xl font-bold text-foreground sm:text-3xl">
+            {isComingSoon
+              ? "Game Coming Soon"
+              : "Game Player Not Available"}
+          </h2>
+
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
+            {isComingSoon
+              ? `${game.title} is currently in development. We are working to bring you an exciting gaming experience.`
+              : "The gameplay module has not been connected yet."}
+          </p>
+
+          {isComingSoon && (
+            <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-400">
+              <Clock3 size={15} />
+              In Development
+            </span>
+          )}
+
+          <Link
+            href="/games"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+          >
+            Explore Other Games
+            <ArrowRight size={16} />
+          </Link>
+
+        </div>
+      </div>
+    </section>
+  );
+}
+
+========== components/categories/CategoryCard.tsx ==========
+
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+
+import type { Category } from "@/types/category";
+
+import CategoryIcon from "@/components/shared/CategoryIcon";
+
+import {
+  getCategoryColor,
+} from "@/constants/category-icons";
+
+interface CategoryCardProps {
+  category: Category;
+  gameCount: number;
+}
+
+export default function CategoryCard({
+  category,
+  gameCount,
+}: CategoryCardProps) {
+  const color = getCategoryColor(
+    category.slug
+  );
+
+  return (
+    <Link
+      href={`/categories/${category.slug}`}
+      className="group relative flex h-full flex-col rounded-2xl border border-border bg-surface p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-card"
+    >
+      <ArrowUpRight
+        size={18}
+        className="absolute right-4 top-4 text-muted transition-colors group-hover:text-violet-400"
+      />
+
+      <div
+        className={`flex h-14 w-14 items-center justify-center rounded-2xl ${color}`}
+      >
+        <CategoryIcon
+          icon={category.icon}
+          size={28}
+          strokeWidth={1.8}
+          aria-hidden="true"
+        />
+      </div>
+
+      <h2 className="mt-5 text-lg font-bold text-foreground transition-colors group-hover:text-violet-400">
+        {category.name}
+      </h2>
+
+      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
+        {category.description}
+      </p>
+
+      <div className="mt-5 border-t border-border pt-4">
+        <span className="text-xs font-semibold text-violet-400">
+          {gameCount}{" "}
+          {gameCount === 1 ? "Game" : "Games"}
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+========== components/discovery/GameExplorer.tsx ==========
+
+"use client";
+
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+import {
+  usePathname,
+  useSearchParams,
+} from "next/navigation";
+
+import type { Game } from "@/types/game";
+
+import type {
+  GameFilters,
+} from "@/types/game-filter";
+
+import {
+  DEFAULT_GAME_FILTERS,
+  SEARCH_DEBOUNCE_DELAY,
+} from "@/constants/game-filters";
+
+import {
+  discoverGames,
+  countActiveFilters,
+} from "@/lib/game-discovery";
+
+import {
+  parseGameFilters,
+  buildGameDiscoveryUrl,
+} from "@/lib/game-query";
+
+import useDebounce from "@/hooks/useDebounce";
+
+import GameSearchInput from "./GameSearchInput";
+import GameTypeTabs from "./GameTypeTabs";
+import GameFilterPanel from "./GameFilterPanel";
+import GameResults from "./GameResults";
+
+interface GameExplorerProps {
+  games: Game[];
+}
+
+interface SearchQueryInputProps {
+  initialQuery: string;
+  onCommit: (query: string) => void;
+}
+
+function SearchQueryInput({
+  initialQuery,
+  onCommit,
+}: SearchQueryInputProps) {
+  const [query, setQuery] =
+    useState(initialQuery);
+
+  const debouncedQuery = useDebounce(
+    query,
+    SEARCH_DEBOUNCE_DELAY
+  );
+
+  useEffect(() => {
+    if (debouncedQuery !== initialQuery) {
+      onCommit(debouncedQuery);
+    }
+  }, [
+    debouncedQuery,
+    initialQuery,
+    onCommit,
+  ]);
+
+  return (
+    <GameSearchInput
+      value={query}
+      onChange={setQuery}
+      isSearching={
+        query !== debouncedQuery
+      }
+    />
+  );
+}
+
+export default function GameExplorer({
+  games,
+}: GameExplorerProps) {
+  const pathname = usePathname();
+
+  const searchParams = useSearchParams();
+
+  const filters = useMemo(
+    () => parseGameFilters(searchParams),
+    [searchParams]
+  );
+
+  const publicGames = useMemo(
+    () =>
+      games.filter(
+        (game) => game.status !== "draft"
+      ),
+    [games]
+  );
+
+  const results = useMemo(
+    () => discoverGames(publicGames, filters),
+    [publicGames, filters]
+  );
+
+  const activeFilterCount =
+    countActiveFilters(filters);
+
+  const [resetVersion, setResetVersion] =
+    useState(0);
+
+  function updateFilters(
+    changes: Partial<GameFilters>,
+    replace = false
+  ) {
+    // Read the latest URL to avoid stale filters
+    // during rapid user interactions.
+    const currentFilters = parseGameFilters(
+      new URLSearchParams(
+        window.location.search
+      )
+    );
+
+    const nextFilters = {
+      ...currentFilters,
+      ...changes,
+    };
+
+    const nextUrl = buildGameDiscoveryUrl(
+      pathname,
+      nextFilters
+    );
+
+    const currentUrl =
+      window.location.pathname +
+      window.location.search;
+
+    if (nextUrl === currentUrl) {
+      return;
+    }
+
+    if (replace) {
+      window.history.replaceState(
+        null,
+        "",
+        nextUrl
+      );
+    } else {
+      window.history.pushState(
+        null,
+        "",
+        nextUrl
+      );
+    }
+  }
+
+  function resetFilters() {
+    setResetVersion(
+      (version) => version + 1
+    );
+
+    updateFilters({
+      ...DEFAULT_GAME_FILTERS,
+    });
+  }
+
+  return (
+    <div className="space-y-7">
+      <section
+        aria-label="Game search and filters"
+        className="space-y-5 rounded-2xl border border-border bg-surface p-4 sm:p-6"
+      >
+        <SearchQueryInput
+          key={`${filters.query}:${resetVersion}`}
+          initialQuery={filters.query}
+          onCommit={(query) =>
+            updateFilters({ query }, true)
+          }
+        />
+
+        <GameTypeTabs
+          value={filters.type}
+          onChange={(type) =>
+            updateFilters({ type })
+          }
+        />
+
+        <div className="border-t border-border" />
+
+        <GameFilterPanel
+          filters={filters}
+          activeFilterCount={
+            activeFilterCount
+          }
+          onChange={updateFilters}
+          onReset={resetFilters}
+        />
+      </section>
+
+      <GameResults
+        games={results}
+        totalGames={publicGames.length}
+        query={filters.query}
+        isSearching={false}
+        onReset={resetFilters}
+      />
+    </div>
+  );
+}
+
+========== components/discovery/GameFilterPanel.tsx ==========
+
+"use client";
+
+import {
+  ChevronDown,
+  SlidersHorizontal,
+  RotateCcw,
+} from "lucide-react";
+
+import type {
+  FilterOption,
+  GameFilters,
+} from "@/types/game-filter";
+
+import {
+  GAME_CATEGORY_OPTIONS,
+  GAME_DIFFICULTY_OPTIONS,
+  GAME_STATUS_OPTIONS,
+  GAME_SORT_OPTIONS,
+} from "@/constants/game-filters";
+
+interface FilterSelectProps<T extends string> {
+  id: string;
+  label: string;
+  value: T;
+  options: readonly FilterOption<T>[];
+  onChange: (value: T) => void;
+}
+
+function FilterSelect<T extends string>({
+  id,
+  label,
+  value,
+  options,
+  onChange,
+}: FilterSelectProps<T>) {
+  return (
+    <div className="min-w-0">
+      <label
+        htmlFor={id}
+        className="mb-2 block text-xs font-semibold text-muted"
+      >
+        {label}
+      </label>
+
+      <div className="relative">
+        <select
+          id={id}
+          value={value}
+          onChange={(event) => {
+            const selectedOption = options.find(
+              (option) =>
+                option.value === event.target.value
+            );
+
+            if (selectedOption) {
+              onChange(selectedOption.value);
+            }
+          }}
+          className="h-11 w-full appearance-none rounded-xl border border-border bg-background pl-3 pr-9 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+        >
+          {options.map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
+            >
+              {option.label}
+            </option>
+          ))}
+        </select>
+
+        <ChevronDown
+          size={16}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+        />
+      </div>
+    </div>
+  );
+}
+
+interface GameFilterPanelProps {
+  filters: GameFilters;
+  activeFilterCount: number;
+
+  onChange: (
+    changes: Partial<GameFilters>
+  ) => void;
+
+  onReset: () => void;
+}
+
+export default function GameFilterPanel({
+  filters,
+  activeFilterCount,
+  onChange,
+  onReset,
+}: GameFilterPanelProps) {
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <SlidersHorizontal
+            size={18}
+            className="text-violet-400"
+          />
+
+          <h2 className="text-sm font-semibold text-foreground">
+            Filters
+          </h2>
+
+          {activeFilterCount > 0 && (
+            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-violet-300">
+              {activeFilterCount}
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={onReset}
+          disabled={activeFilterCount === 0}
+          className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-semibold text-violet-400 transition-colors hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <RotateCcw size={14} />
+          Reset Filters
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-4">
+        <FilterSelect
+          id="game-category"
+          label="Category"
+          value={filters.category}
+          options={GAME_CATEGORY_OPTIONS}
+          onChange={(category) =>
+            onChange({ category })
+          }
+        />
+
+        <FilterSelect
+          id="game-difficulty"
+          label="Difficulty"
+          value={filters.difficulty}
+          options={GAME_DIFFICULTY_OPTIONS}
+          onChange={(difficulty) =>
+            onChange({ difficulty })
+          }
+        />
+
+        <FilterSelect
+          id="game-status"
+          label="Game Status"
+          value={filters.status}
+          options={GAME_STATUS_OPTIONS}
+          onChange={(status) =>
+            onChange({ status })
+          }
+        />
+
+        <FilterSelect
+          id="game-sort"
+          label="Sort By"
+          value={filters.sort}
+          options={GAME_SORT_OPTIONS}
+          onChange={(sort) =>
+            onChange({ sort })
+          }
+        />
+      </div>
+    </div>
+  );
+}

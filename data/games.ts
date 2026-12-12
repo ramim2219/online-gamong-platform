@@ -1,0 +1,227 @@
+
+import type { Game } from "@/types/game";
+
+export const games: Game[] = [
+  {
+    id: "game-001",
+    slug: "snake",
+    title: "Snake Game",
+    description:
+      "Collect food, grow your snake and avoid collisions.",
+
+    longDescription:
+      "Enjoy a classic arcade experience where you control a snake, collect food and try to achieve the highest possible score. The challenge increases as your snake grows longer.",
+
+    type: "2d",
+    engine: "canvas",
+    category: "arcade",
+    difficulty: "easy",
+    status: "coming-soon",
+
+    thumbnail: "/games/snake/thumbnail.webp",
+    tags: ["snake", "arcade", "classic"],
+
+    featured: true,
+    popular: false,
+    mobileSupported: true,
+    desktopSupported: true,
+
+    instructions: [
+      "Control the direction of the snake.",
+      "Collect food to increase your score.",
+      "Avoid hitting walls and your own body.",
+      "Try to achieve a new high score.",
+    ],
+
+    controls: [
+      { input: "Arrow Keys", action: "Move snake" },
+      { input: "W A S D", action: "Alternative movement" },
+      { input: "Swipe", action: "Mobile movement" },
+    ],
+
+    features: [
+      "Classic arcade gameplay",
+      "Local high scores",
+      "Keyboard and touch controls",
+      "Quick restart",
+    ],
+  },
+
+  {
+    id: "game-002",
+    slug: "2048",
+    title: "2048",
+    description:
+      "Merge matching number tiles to reach 2048.",
+
+    longDescription:
+      "Challenge your logical thinking with a number-merging puzzle. Combine matching tiles, plan your moves carefully and try to create the legendary 2048 tile.",
+
+    type: "2d",
+    engine: "dom",
+    category: "puzzle",
+    difficulty: "easy",
+    status: "coming-soon",
+
+    thumbnail: "/games/2048/thumbnail.webp",
+    tags: ["numbers", "puzzle", "2048"],
+
+    featured: true,
+    popular: false,
+    mobileSupported: true,
+    desktopSupported: true,
+
+    instructions: [
+      "Move all tiles in one direction.",
+      "Merge two tiles with the same number.",
+      "Continue merging to create larger numbers.",
+      "Reach the 2048 tile to complete the main goal.",
+    ],
+
+    controls: [
+      { input: "Arrow Keys", action: "Move tiles" },
+      { input: "Swipe", action: "Move tiles on mobile" },
+    ],
+
+    features: [
+      "Number-based puzzle gameplay",
+      "Local best score",
+      "Responsive game board",
+      "Keyboard and touch controls",
+    ],
+  },
+
+  {
+    id: "game-003",
+    slug: "block-puzzle",
+    title: "Block Puzzle",
+    description:
+      "Arrange blocks and clear rows and columns.",
+
+    longDescription:
+      "Place different block shapes on a puzzle board. Complete full rows or columns to clear space and earn points. Plan ahead to keep the board from filling up.",
+
+    type: "2d",
+    engine: "phaser",
+    category: "puzzle",
+    difficulty: "medium",
+    status: "coming-soon",
+
+    thumbnail: "/games/block-puzzle/thumbnail.webp",
+    tags: ["blocks", "puzzle", "casual"],
+
+    featured: true,
+    popular: false,
+    mobileSupported: true,
+    desktopSupported: true,
+
+    instructions: [
+      "Select an available block.",
+      "Place the block on an empty area.",
+      "Complete rows or columns to clear blocks.",
+      "Keep enough space for upcoming shapes.",
+    ],
+
+    controls: [
+      { input: "Mouse", action: "Drag and place blocks" },
+      { input: "Touch", action: "Drag blocks on mobile" },
+    ],
+
+    features: [
+      "Strategic puzzle gameplay",
+      "Drag-and-drop controls",
+      "Local high scores",
+      "Relaxing gameplay",
+    ],
+  },
+
+  {
+    id: "game-004",
+    slug: "rolling-ball-3d",
+    title: "Rolling Ball 3D",
+    description:
+      "Control a rolling ball and overcome obstacles.",
+
+    longDescription:
+      "Explore a three-dimensional obstacle course while controlling a rolling ball. Maintain balance, avoid dangerous obstacles and navigate challenging paths.",
+
+    type: "3d",
+    engine: "threejs",
+    category: "casual",
+    difficulty: "medium",
+    status: "coming-soon",
+
+    thumbnail: "/games/rolling-ball-3d/thumbnail.webp",
+    tags: ["3d", "ball", "obstacles"],
+
+    featured: true,
+    popular: false,
+    mobileSupported: true,
+    desktopSupported: true,
+
+    instructions: [
+      "Control the movement of the ball.",
+      "Navigate through the obstacle course.",
+      "Avoid falling outside the playable area.",
+      "Reach the finish point.",
+    ],
+
+    controls: [
+      { input: "W A S D", action: "Move ball" },
+      { input: "Arrow Keys", action: "Alternative movement" },
+      { input: "Touch Controls", action: "Mobile movement" },
+    ],
+
+    features: [
+      "Three-dimensional environment",
+      "Obstacle-based gameplay",
+      "Low-poly graphics",
+      "Desktop and mobile controls",
+    ],
+  },
+
+  {
+    id: "game-005",
+    slug: "car-racing-3d",
+    title: "Car Racing 3D",
+    description:
+      "Drive your car and avoid traffic obstacles.",
+
+    longDescription:
+      "Experience fast-paced browser racing in a three-dimensional environment. Control your vehicle, avoid traffic and obstacles, and try to achieve your best driving score.",
+
+    type: "3d",
+    engine: "threejs",
+    category: "racing",
+    difficulty: "medium",
+    status: "coming-soon",
+
+    thumbnail: "/games/car-racing-3d/thumbnail.webp",
+    tags: ["3d", "car", "racing"],
+
+    featured: true,
+    popular: false,
+    mobileSupported: true,
+    desktopSupported: true,
+
+    instructions: [
+      "Control your car on the road.",
+      "Avoid traffic and other obstacles.",
+      "Stay within the playable road area.",
+      "Try to achieve the highest score.",
+    ],
+
+    controls: [
+      { input: "Left / Right", action: "Steer vehicle" },
+      { input: "A / D", action: "Alternative steering" },
+      { input: "Touch Controls", action: "Mobile steering" },
+    ],
+
+    features: [
+      "3D racing environment",
+      "Traffic avoidance gameplay",
+      "Low-poly graphics",
+      "Local best scores",
+    ],
+  },
+];

@@ -1,26 +1,345 @@
+
 @import "tailwindcss";
 
+/* ========================================
+   GAMING PLATFORM DESIGN TOKENS
+======================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  --background: #0b0f19;
+  --foreground: #f8fafc;
+
+  --surface: #111827;
+  --card: #1a2235;
+  --border: #263247;
+
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+
+  --secondary: #3b82f6;
+  --accent: #22d3ee;
+
+  --muted: #94a3b8;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
 }
+
+/* ========================================
+   TAILWIND CSS V4 THEME
+======================================== */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-border: var(--border);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+
+  --color-muted: var(--muted);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+
+  --font-sans: Arial, Helvetica, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ========================================
+   GLOBAL STYLES
+======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
+  min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ========================================
+   CUSTOM SCROLLBAR
+======================================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* ========================================
+   TEXT SELECTION
+======================================== */
+
+::selection {
+  background: var(--primary);
+  color: white;
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ========================================
+   WEBSITE LAYOUT
+======================================== */
+
+html,
+body {
+  width: 100%;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+/* ========================================
+   MOBILE BOTTOM NAVIGATION SPACE
+======================================== */
+
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: calc(
+      4rem + env(safe-area-inset-bottom)
+    );
+  }
+}
+
+/* ========================================
+   SEARCH INPUT
+======================================== */
+
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* ========================================
+   MOBILE DIALOG
+======================================== */
+
+dialog:not([open]) {
+  display: none;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* ========================================
+   RESPONSIVE MEDIA
+======================================== */
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ========================================
+   STEP 9: RESPONSIVE FOUNDATION
+======================================== */
+
+html {
+  width: 100%;
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Responsive media */
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Prevent flex and grid content overflow */
+
+.responsive-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Mobile safe area utilities */
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-area-left {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+.safe-area-right {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Accessible touch targets */
+
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Prevent accidental text selection in games */
+
+.game-interactive {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Responsive game viewport */
+
+.game-viewport {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Horizontal scrolling containers */
+
+.horizontal-scroll {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+/* Touch devices */
+
+@media (pointer: coarse) {
+  .touch-target {
+    min-width: 48px;
+    min-height: 48px;
+  }
+}
+
+/* Small mobile devices */
+
+@media (max-width: 359px) {
+  .game-viewport {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .responsive-animation {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* STEP 9: FINAL RESPONSIVE ADJUSTMENTS */
+
+body {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+@media (min-width: 1024px) {
+  html {
+    scroll-padding-top: calc(
+      5rem + env(safe-area-inset-top, 0px)
+    );
+  }
+}
+
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-top: calc(
+      4rem + env(safe-area-inset-top, 0px)
+    );
+  }
+}
+
+@media (pointer: coarse) {
+  input[type="search"],
+  select {
+    font-size: 16px;
+  }
 }
