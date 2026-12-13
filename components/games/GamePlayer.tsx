@@ -9,6 +9,10 @@ import {
 
 import type { Game } from "@/types/game";
 
+import { getGameRegistryEntry } from "@/core/game-loader";
+
+import GamePlayerLoader from "@/components/games/player/GamePlayerLoader";
+
 interface GamePlayerProps {
   game: Game;
 }
@@ -18,6 +22,45 @@ export default function GamePlayer({
 }: GamePlayerProps) {
   const isComingSoon =
     game.status === "coming-soon";
+
+  const registryEntry =
+    getGameRegistryEntry(game.id);
+
+  if (
+    game.status === "published" &&
+    registryEntry
+  ) {
+    return (
+      <section
+        aria-label={`${game.title} game area`}
+        className="w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-surface"
+      >
+        <div className="flex min-w-0 items-center justify-between gap-2 border-b border-border px-3 py-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2">
+            <Gamepad2
+              size={20}
+              aria-hidden="true"
+              className="shrink-0 text-violet-400"
+            />
+            <span className="min-w-0 wrap-break-word text-sm font-semibold text-foreground">
+              {game.title}
+            </span>
+          </div>
+          <span className="shrink-0 rounded-md bg-card px-2.5 py-1 text-xs uppercase text-muted">
+            {game.type}
+          </span>
+        </div>
+
+        <div className="p-3 sm:p-5">
+          <GamePlayerLoader
+            gameId={registryEntry.id}
+            title={game.title}
+            description={game.description}
+          />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

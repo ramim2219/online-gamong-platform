@@ -343,3 +343,212 @@ body {
     font-size: 16px;
   }
 }
+/* =========================================
+   GAME FULLSCREEN SYSTEM
+========================================= */
+
+.game-fullscreen-mode {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 9999;
+
+  width: 100%;
+
+  height: 100vh;
+
+  height: 100dvh;
+
+  max-width: none;
+
+  margin: 0;
+
+  padding: 0;
+
+  overflow: hidden;
+
+  overscroll-behavior: none;
+
+  background: #0b0f19;
+
+  isolation: isolate;
+
+  touch-action: none;
+
+  user-select: none;
+
+  -webkit-user-select: none;
+
+  -webkit-touch-callout: none;
+}
+
+.game-fullscreen-mode:fullscreen {
+  width: 100%;
+
+  height: 100%;
+
+  background: #0b0f19;
+}
+
+/* Game canvas container */
+
+.game-fullscreen-stage {
+  position: relative;
+
+  width: 100%;
+
+  height: 100%;
+
+  min-width: 0;
+
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+/* Fullscreen overlay HUD */
+
+.game-fullscreen-hud {
+  position: absolute;
+
+  top: calc(
+    8px + env(safe-area-inset-top, 0px)
+  );
+
+  left: calc(
+    8px + env(safe-area-inset-left, 0px)
+  );
+
+  right: calc(
+    8px + env(safe-area-inset-right, 0px)
+  );
+
+  z-index: 20;
+
+  pointer-events: none;
+}
+
+.game-fullscreen-hud button {
+  pointer-events: auto;
+}
+
+/* Virtual Joystick Position */
+
+.game-joystick-overlay {
+  position: absolute;
+
+  left: calc(
+    16px + env(safe-area-inset-left, 0px)
+  );
+
+  bottom: calc(
+    16px + env(safe-area-inset-bottom, 0px)
+  );
+
+  z-index: 30;
+
+  display: none;
+
+  touch-action: none;
+}
+
+/* Show joystick only on touch devices */
+
+@media (any-pointer: coarse) {
+  .game-joystick-overlay {
+    display: block;
+  }
+}
+
+/* Small mobile screens */
+
+@media (max-height: 420px) {
+  .game-joystick-overlay {
+    left: calc(
+      12px + env(safe-area-inset-left, 0px)
+    );
+
+    bottom: calc(
+      12px + env(safe-area-inset-bottom, 0px)
+    );
+  }
+}
+
+/* Prevent unwanted browser gestures */
+
+.game-fullscreen-mode canvas {
+  display: block;
+
+  touch-action: none;
+
+  user-select: none;
+
+  -webkit-user-select: none;
+}
+/* =====================================
+   FULLSCREEN OVERLAY OPTIMIZATION
+===================================== */
+
+.game-fullscreen-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.game-fullscreen-mode {
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.game-joystick-overlay {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Compact landscape layout */
+
+@media (orientation: landscape)
+  and (max-height: 400px) {
+
+  .game-fullscreen-mode
+  .game-joystick-overlay {
+    left: calc(
+      10px + env(safe-area-inset-left, 0px)
+    );
+
+    bottom: calc(
+      10px + env(safe-area-inset-bottom, 0px)
+    );
+
+    transform: scale(0.85);
+
+    transform-origin: bottom left;
+  }
+}
+
+/* Compact embedded game menus */
+
+.game-viewport > .z-40,
+.game-viewport > .z-50 {
+  overflow-y: auto;
+  justify-content: safe center;
+  touch-action: pan-y;
+}
+
+@media (max-width: 480px) {
+  .game-fullscreen-hud {
+    gap: 4px;
+  }
+
+  .game-fullscreen-hud button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

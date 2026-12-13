@@ -17,8 +17,15 @@ interface SidebarContentProps {
 
 function NavigationSkeleton() {
   return (
-    <div className="space-y-2" aria-hidden="true">
-      {Array.from({ length: 7 }).map((_, index) => (
+    <div
+      className="space-y-2"
+      aria-hidden="true"
+    >
+      {Array.from({
+        length:
+          mainNavigation.length +
+          personalNavigation.length,
+      }).map((_, index) => (
         <div
           key={index}
           className="h-11 animate-pulse rounded-xl bg-card"

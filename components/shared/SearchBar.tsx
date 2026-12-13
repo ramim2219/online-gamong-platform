@@ -63,6 +63,7 @@ export default function SearchBar({
       />
 
       <input
+        suppressHydrationWarning
         ref={inputRef}
         type="search"
         value={query}

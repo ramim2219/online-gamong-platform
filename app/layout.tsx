@@ -48,8 +48,9 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang={siteConfig.locale}
+      lang="en"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
     >
       <body className="min-h-dvh antialiased">
         <AppShell footer={<Footer />}>

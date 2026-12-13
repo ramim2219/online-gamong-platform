@@ -1,13 +1,14 @@
+
 {
   "name": "gaming-platform",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
-    "dev:turbo": "next dev --turbopack",
+    "dev": "next dev --webpack --hostname 0.0.0.0",
+    "dev:turbo": "next dev --turbopack --hostname 0.0.0.0",
     "build": "next build",
     "build:webpack": "next build --webpack",
-    "start": "next start",
+    "start": "next start --hostname 0.0.0.0",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -17,15 +18,18 @@
     "@tailwindcss/postcss": "^4.3.5",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
+    "phaser": "^3.90.0",
     "postcss": "^8.5.34",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.1",
     "jsdom": "^29.1.1",

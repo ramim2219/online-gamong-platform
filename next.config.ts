@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  allowedDevOrigins: ["192.168.0.174"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -15,6 +16,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  distDir:
+    process.env.NODE_ENV === "development"
+      ? ".next-dev"
+      : ".next",
 };
 
 export default nextConfig;

@@ -140,16 +140,16 @@ export const games: Game[] = [
     slug: "rolling-ball-3d",
     title: "Rolling Ball 3D",
     description:
-      "Control a rolling ball and overcome obstacles.",
+      "Roll across a 3D platform, collect coins and beat the 90-second timer.",
 
     longDescription:
-      "Explore a three-dimensional obstacle course while controlling a rolling ball. Maintain balance, avoid dangerous obstacles and navigate challenging paths.",
+      "Control a rolling ball across a three-dimensional platform. Collect all eight coins before the 90-second timer runs out, while keeping the ball inside the platform boundaries. Every coin increases your score, and your best score is saved on this device.",
 
     type: "3d",
     engine: "threejs",
     category: "casual",
     difficulty: "medium",
-    status: "coming-soon",
+    status: "published",
 
     thumbnail: "/games/rolling-ball-3d/thumbnail.webp",
     tags: ["3d", "ball", "obstacles"],
@@ -160,23 +160,26 @@ export const games: Game[] = [
     desktopSupported: true,
 
     instructions: [
-      "Control the movement of the ball.",
-      "Navigate through the obstacle course.",
-      "Avoid falling outside the playable area.",
-      "Reach the finish point.",
+      "Move the ball using the WASD keys or Arrow Keys.",
+      "On mobile, use the virtual joystick to control direction and speed.",
+      "Collect all eight coins to finish the game.",
+      "Collecting each coin adds 10 points to your score.",
+      "Stay inside the platform boundaries and finish before the 90-second timer expires.",
     ],
 
     controls: [
-      { input: "W A S D", action: "Move ball" },
+      { input: "W A S D", action: "Move the ball" },
       { input: "Arrow Keys", action: "Alternative movement" },
-      { input: "Touch Controls", action: "Mobile movement" },
+      { input: "Virtual Joystick", action: "Mobile direction and speed control" },
+      { input: "P / Escape", action: "Pause or resume the game" },
     ],
 
     features: [
-      "Three-dimensional environment",
-      "Obstacle-based gameplay",
-      "Low-poly graphics",
-      "Desktop and mobile controls",
+      "Three-dimensional platform gameplay",
+      "Eight collectible coins",
+      "90-second countdown timer",
+      "Local high score",
+      "Desktop keyboard and mobile joystick controls",
     ],
   },
 

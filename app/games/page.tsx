@@ -2,28 +2,22 @@
 import type { Metadata } from "next";
 
 import { Suspense } from "react";
-
 import { Gamepad2 } from "lucide-react";
 
 import Container from "@/components/shared/Container";
-
 import Breadcrumb from "@/components/shared/Breadcrumb";
-
 import PageHeader from "@/components/shared/PageHeader";
 
 import GameExplorer from "@/components/discovery/GameExplorer";
-
 import GameExplorerSkeleton from "@/components/discovery/GameExplorerSkeleton";
 
-import {
-  getAllGames,
-} from "@/lib/game-utils";
+import { getAllGames } from "@/lib/game-utils";
 
 export const metadata: Metadata = {
   title: "All Games",
 
   description:
-    "Discover free online 2D and 3D games. Search, filter and explore your favorite browser games.",
+    "Discover and play free online games directly in your browser. No downloads or registration required.",
 };
 
 export default function GamesPage() {
@@ -32,7 +26,7 @@ export default function GamesPage() {
   );
 
   return (
-    <Container className="space-y-7 py-6 sm:space-y-9 sm:py-8">
+    <Container className="space-y-6 py-6 sm:space-y-8 sm:py-8">
       <Breadcrumb
         items={[
           {
@@ -42,8 +36,8 @@ export default function GamesPage() {
       />
 
       <PageHeader
-        title="Explore Games"
-        description="Discover your favorite games. Search, filter and explore our growing collection of 2D and 3D games."
+        title="All Games"
+        description="Discover and play your favorite free online games."
         icon={
           <Gamepad2
             size={32}
@@ -53,16 +47,12 @@ export default function GamesPage() {
       >
         <span className="text-sm font-semibold text-violet-300">
           {games.length}{" "}
-          {games.length === 1
-            ? "Game"
-            : "Games"}
+          {games.length === 1 ? "Game" : "Games"}
         </span>
       </PageHeader>
 
       <Suspense
-        fallback={
-          <GameExplorerSkeleton />
-        }
+        fallback={<GameExplorerSkeleton />}
       >
         <GameExplorer games={games} />
       </Suspense>

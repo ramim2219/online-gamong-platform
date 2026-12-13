@@ -9,7 +9,6 @@ import {
 } from "next/navigation";
 
 import type { Game } from "@/types/game";
-import type { GameFilters } from "@/types/game-filter";
 
 import {
   DEFAULT_GAME_FILTERS,
@@ -22,11 +21,8 @@ import {
 
 import {
   discoverGames,
-  countActiveFilters,
 } from "@/lib/game-discovery";
 
-import GameTypeTabs from "./GameTypeTabs";
-import GameFilterPanel from "./GameFilterPanel";
 import GameResults from "./GameResults";
 
 interface GameExplorerProps {
@@ -39,112 +35,59 @@ export default function GameExplorer({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Read filters and search query from the URL.
-  const filters = useMemo(
-    () => parseGameFilters(searchParams),
+  // Keep only the search query.
+  const query = useMemo(
+    () => parseGameFilters(searchParams).query,
     [searchParams]
   );
 
   // Exclude draft games.
   const publicGames = useMemo(
-    () => games.filter((game) => game.status !== "draft"),
+    () =>
+      games.filter(
+        (game) => game.status !== "draft"
+      ),
     [games]
   );
 
-  // Apply search, filters and sorting.
-  const results = useMemo(
-    () => discoverGames(publicGames, filters),
-    [publicGames, filters]
-  );
+  // Show all games by default.
+  // Apply only search when a query exists.
+  const results = useMemo(() => {
+    if (!query.trim()) {
+      return publicGames;
+    }
 
-  const activeFilterCount = countActiveFilters(filters);
+    return discoverGames(publicGames, {
+      ...DEFAULT_GAME_FILTERS,
+      query,
+    });
+  }, [publicGames, query]);
 
-  function updateFilters(
-    changes: Partial<GameFilters>,
-    replace = false
-  ) {
-    const currentParams = new URLSearchParams(
-      window.location.search
-    );
-
-    const currentFilters = parseGameFilters(currentParams);
-
-    const nextFilters: GameFilters = {
-      ...currentFilters,
-      ...changes,
-    };
-
+  function resetSearch() {
     const nextUrl = buildGameDiscoveryUrl(
       pathname,
-      nextFilters
+      {
+        ...DEFAULT_GAME_FILTERS,
+        query: "",
+      }
     );
 
-    const currentUrl =
-      window.location.pathname +
-      window.location.search;
-
-    if (nextUrl === currentUrl) {
-      return;
-    }
-
-    if (replace) {
-      window.history.replaceState(null, "", nextUrl);
-    } else {
-      window.history.pushState(null, "", nextUrl);
-    }
-  }
-
-  function resetFilters() {
-    updateFilters({
-      ...DEFAULT_GAME_FILTERS,
-    });
+    window.history.replaceState(
+      null,
+      "",
+      nextUrl
+    );
   }
 
   return (
-    <div className="w-full min-w-0 space-y-5">
-
-      {/* Game Discovery Controls */}
-      <section
-        aria-label="Game filters"
-        className="
-          w-full min-w-0
-          space-y-3
-          rounded-2xl
-          border border-border
-          bg-surface
-          p-3
-          sm:space-y-4 sm:p-5
-        "
-      >
-
-        {/* Game Type Tabs */}
-        <GameTypeTabs
-          value={filters.type}
-          onChange={(type) => updateFilters({ type })}
-        />
-
-        {/* Divider */}
-        <div className="h-px w-full bg-border" />
-
-        {/* Responsive Filter Panel */}
-        <GameFilterPanel
-          filters={filters}
-          activeFilterCount={activeFilterCount}
-          onChange={updateFilters}
-          onReset={resetFilters}
-        />
-
-      </section>
-
-      {/* Game Results */}
+    <div className="w-full min-w-0">
       <GameResults
         games={results}
         totalGames={publicGames.length}
-        query={filters.query}
+        query={query}
         isSearching={false}
-        onReset={resetFilters}
+        onReset={resetSearch}
       />
-
     </div>
   );
 }

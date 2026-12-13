@@ -2,8 +2,6 @@
 import {
   House,
   Gamepad2,
-  Joystick,
-  Box,
   LayoutGrid,
   Heart,
   History,
@@ -23,16 +21,6 @@ export const mainNavigation = [
     label: "All Games",
     href: "/games",
     icon: Gamepad2,
-  },
-  {
-    label: "2D Games",
-    href: "/games?type=2d",
-    icon: Joystick,
-  },
-  {
-    label: "3D Games",
-    href: "/games?type=3d",
-    icon: Box,
   },
   {
     label: "Categories",
