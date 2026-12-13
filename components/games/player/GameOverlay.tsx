@@ -89,7 +89,7 @@ export default function GameOverlay({
             />
 
             <h2 className="text-xl font-bold">
-              Unable to Load Game
+              Game Unavailable
             </h2>
 
             <p className="text-sm text-slate-300">

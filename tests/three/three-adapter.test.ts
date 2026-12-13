@@ -289,4 +289,19 @@ describe("ThreeGameAdapter SDK Integration", () => {
     expect(scene.create)
       .not.toHaveBeenCalled();
   });
+  it("destroys the canvas and enters terminal error when a frame fails", async () => {
+    let frame: FrameRequestCallback | undefined;
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      frame = callback;
+      return 1;
+    });
+    await sdk.initialize(adapter);
+    vi.mocked(scene.update).mockImplementation(() => { throw new Error("frame failed"); });
+    sdk.start();
+    expect(frame).toBeDefined();
+    frame?.(performance.now());
+    expect(sdk.state.current).toBe("error");
+    expect(container.querySelector("canvas")).toBeNull();
+    expect(scene.destroy).toHaveBeenCalledOnce();
+  });
 });

@@ -6,6 +6,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 import {
@@ -27,6 +28,7 @@ import {
 
 import {
   recordRecentlyPlayed,
+  getGameHighScore,
 } from "@/core/storage";
 
 interface SessionSnapshot {
@@ -38,6 +40,12 @@ interface SessionSnapshot {
   result: GameResult | null;
   error: string | null;
 }
+
+const subscribeStorage = (callback: () => void) => {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+};
+const serverHighScore = () => 0;
 
 const INITIAL_SNAPSHOT: SessionSnapshot = {
   state: "idle",
@@ -52,6 +60,12 @@ const INITIAL_SNAPSHOT: SessionSnapshot = {
 export function useGameSession(
   entry: GameRegistryEntry
 ) {
+  const savedHighScore = useSyncExternalStore(
+    subscribeStorage,
+    () => getGameHighScore(entry.slug),
+    serverHighScore
+  );
+
   const containerRef =
     useRef<HTMLDivElement>(null);
 
@@ -145,12 +159,18 @@ export function useGameSession(
 
         // Use the existing slug-based score
         // identity to preserve previous scores.
-        const session = new GameSDK({
+        let session: GameSDK;
+        try {
+          session = new GameSDK({
           gameId: entry.slug,
           container,
           autoPauseOnBlur:
             entry.config.autoPauseOnBlur,
-        });
+          });
+        } catch (error) {
+          loaded.game.destroy();
+          throw error;
+        }
 
         sdk = session;
         sdkRef.current = session;
@@ -260,7 +280,11 @@ export function useGameSession(
 
         if (session.state.is("ready")) {
           session.start();
-          focusGame();
+          if (entry.config.autoPauseOnBlur && document.hidden) {
+            session.pause();
+          } else if (session.state.is("running")) {
+            focusGame();
+          }
         }
       } catch (error) {
         if (
@@ -389,7 +413,7 @@ export function useGameSession(
 
   return {
     containerRef,
-    snapshot,
+    snapshot: requested ? snapshot : { ...snapshot, highScore: savedHighScore },
     remainingTime,
     joystickVersion,
     start,

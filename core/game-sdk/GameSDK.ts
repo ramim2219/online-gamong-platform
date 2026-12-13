@@ -127,7 +127,8 @@ export class GameSDK {
     this.listenersAttached = false;
   }
 
-  private fail(error: unknown): void {
+  public reportError(error: unknown): void {
+    if (this.disposing || !this.state.canTransition("error")) return;
     const normalized =
       error instanceof Error
         ? error
@@ -139,8 +140,16 @@ export class GameSDK {
 
     this.audio.pause();
 
+    this.initializationController.abort();
+    this.removeListeners();
+    const game = this.game;
+    this.game = null;
     this.state.transition("error");
-
+    try {
+      game?.destroy();
+    } catch (cleanupError) {
+      console.error("Game cleanup failed", cleanupError);
+    }
     this.events.emit("error", normalized);
   }
 
@@ -171,11 +180,14 @@ export class GameSDK {
   }
 
   async initialize(game: IGame): Promise<void> {
-    if (!this.state.transition("initializing")) {
+    if (!this.state.canTransition("initializing")) {
       throw new Error(
         "GameSDK can only be initialized once."
       );
     }
+
+    this.game = game;
+    this.state.transition("initializing");
 
     if (
       this.disposing ||
@@ -183,8 +195,6 @@ export class GameSDK {
     ) {
       return;
     }
-
-    this.game = game;
 
     const signal =
       this.initializationController.signal;
@@ -217,7 +227,7 @@ export class GameSDK {
       }
 
       if (!this.state.is("destroyed")) {
-        this.fail(error);
+        this.reportError(error);
       }
 
       throw error;
@@ -236,8 +246,10 @@ export class GameSDK {
       this.elapsedTime = 0;
 
       this.score.reset();
+      if (!this.game || !this.state.is("ready")) return;
 
       this.state.transition("running");
+      if (!this.game || !this.state.is("running")) return;
 
       this.startTimer();
 
@@ -251,7 +263,7 @@ export class GameSDK {
         this.events.emit("start", undefined);
       }
     } catch (error) {
-      this.fail(error);
+      this.reportError(error);
     }
   }
 
@@ -268,6 +280,7 @@ export class GameSDK {
       this.stopTimer();
 
       this.state.transition("paused");
+      if (!this.game || !this.state.is("paused")) return;
 
       this.input.setPauseOnly();
 
@@ -279,7 +292,7 @@ export class GameSDK {
         this.events.emit("pause", undefined);
       }
     } catch (error) {
-      this.fail(error);
+      this.reportError(error);
     }
   }
 
@@ -293,8 +306,10 @@ export class GameSDK {
 
     try {
       this.input.clear();
+      if (!this.game || !this.state.is("paused")) return;
 
       this.state.transition("running");
+      if (!this.game || !this.state.is("running")) return;
 
       this.startTimer();
 
@@ -308,7 +323,7 @@ export class GameSDK {
         this.events.emit("resume", undefined);
       }
     } catch (error) {
-      this.fail(error);
+      this.reportError(error);
     }
   }
 
@@ -345,9 +360,11 @@ export class GameSDK {
 
       this.score.reset();
 
+      if (!this.game || this.state.is("destroyed") || this.state.is("error")) return;
       if (!this.state.is("running")) {
         this.state.transition("running");
       }
+      if (!this.game || !this.state.is("running")) return;
 
       this.startTimer();
 
@@ -361,7 +378,7 @@ export class GameSDK {
         this.events.emit("restart", undefined);
       }
     } catch (error) {
-      this.fail(error);
+      this.reportError(error);
     }
   }
 
@@ -380,6 +397,7 @@ export class GameSDK {
       this.stopTimer();
 
       this.state.transition("game-over");
+      if (!this.game || !this.state.is("game-over")) return null;
 
       this.input.setEnabled(false);
 
@@ -404,7 +422,7 @@ export class GameSDK {
 
       return result;
     } catch (error) {
-      this.fail(error);
+      this.reportError(error);
 
       return null;
     }

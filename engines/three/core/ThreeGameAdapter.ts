@@ -175,7 +175,11 @@ export class ThreeGameAdapter implements IGame {
 
       if (typeof ResizeObserver !== "undefined") {
         this.observer = new ResizeObserver(() => {
-          this.resize();
+          try {
+            this.resize();
+          } catch (error) {
+            this.sdk?.reportError(error);
+          }
         });
 
         this.observer.observe(container);
@@ -362,9 +366,7 @@ export class ThreeGameAdapter implements IGame {
 
       this.stopLoop();
 
-      this.sdk?.pause();
-
-      this.sdk?.events.emit("error", error);
+      this.sdk?.reportError(error);
     }
   };
 
