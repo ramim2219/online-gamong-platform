@@ -106,7 +106,7 @@ describe("Dynamic Game Loader", () => {
 
   it("rejects unfinished games", async () => {
     await expect(
-      GameLoader.load("snake")
+      GameLoader.load("2048")
     ).rejects.toMatchObject({
       code: "GAME_NOT_FOUND",
     });

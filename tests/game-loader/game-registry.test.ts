@@ -67,7 +67,7 @@ describe("Game Runtime Registry", () => {
   it("does not register unfinished games", () => {
     expect(
       isGameRegistered("snake")
-    ).toBe(false);
+    ).toBe(true);
 
     expect(
       isGameRegistered("2048")
@@ -85,7 +85,7 @@ describe("Game Runtime Registry", () => {
   it("returns all registered games", () => {
     expect(
       getRegisteredGames()
-    ).toHaveLength(1);
+    ).toHaveLength(2);
   });
 
   it("has unique IDs and slugs", () => {

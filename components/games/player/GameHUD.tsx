@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -11,9 +10,11 @@ import {
   VolumeX,
 } from "lucide-react";
 
+import SnakeDigits from "./SnakeDigits";
 import type { GameState } from "@/core/game-sdk";
 
 interface GameHUDProps {
+  snakeTheme?: boolean;
   state: GameState;
   score: number;
   highScore: number;
@@ -36,6 +37,7 @@ const BUTTON_CLASS =
   "disabled:opacity-40";
 
 export default function GameHUD({
+  snakeTheme = false,
   state,
   score,
   highScore,
@@ -49,11 +51,8 @@ export default function GameHUD({
   onToggleFullscreen,
 }: GameHUDProps) {
   const isRunning = state === "running";
-
   const isPaused = state === "paused";
-
-  const canControl =
-    isRunning || isPaused;
+  const canControl = isRunning || isPaused;
 
   return (
     <div
@@ -63,13 +62,8 @@ export default function GameHUD({
       }
     >
       <div className="flex flex-wrap gap-2">
-        <Stat label="Score" value={score} />
-
-        <Stat
-          label="Best"
-          value={highScore}
-        />
-
+        <Stat label="Score" value={score} snakeTheme={snakeTheme} />
+        <Stat label="Best" value={highScore} snakeTheme={snakeTheme} />
         {remainingTime !== null && (
           <Stat
             label="Time"
@@ -85,13 +79,17 @@ export default function GameHUD({
           className={BUTTON_CLASS}
           onClick={onToggleSound}
           disabled={!canControl}
-          aria-label={
-            soundEnabled
-              ? "Mute sound"
-              : "Enable sound"
-          }
+          aria-label={soundEnabled ? "Mute sound" : "Enable sound"}
         >
-          {soundEnabled ? (
+          {snakeTheme ? (
+            <span
+              aria-hidden="true"
+              className="h-full w-full"
+              style={{
+                background: `url(/games/snake/ui/buttons/sound_${soundEnabled ? "on" : "off"}.png) center/contain no-repeat`,
+              }}
+            />
+          ) : soundEnabled ? (
             <Volume2 size={19} />
           ) : (
             <VolumeX size={19} />
@@ -101,17 +99,19 @@ export default function GameHUD({
         <button
           type="button"
           className={BUTTON_CLASS}
-          onClick={
-            isRunning ? onPause : onResume
-          }
+          onClick={isRunning ? onPause : onResume}
           disabled={!canControl}
-          aria-label={
-            isRunning
-              ? "Pause game"
-              : "Resume game"
-          }
+          aria-label={isRunning ? "Pause game" : "Resume game"}
         >
-          {isRunning ? (
+          {snakeTheme ? (
+            <span
+              aria-hidden="true"
+              className="h-full w-full"
+              style={{
+                background: `url(/games/snake/ui/buttons/${isRunning ? "pause" : "resume"}.png) center/contain no-repeat`,
+              }}
+            />
+          ) : isRunning ? (
             <Pause size={19} />
           ) : (
             <Play size={19} />
@@ -123,13 +123,20 @@ export default function GameHUD({
             type="button"
             className={BUTTON_CLASS}
             onClick={onRestart}
-            disabled={
-              !canControl &&
-              state !== "game-over"
-            }
+            disabled={!canControl && state !== "game-over"}
             aria-label="Restart game"
           >
-            <RotateCcw size={19} />
+            {snakeTheme ? (
+              <span
+                aria-hidden="true"
+                className="h-full w-full"
+                style={{
+                  background: "url(/games/snake/ui/buttons/restart.png) center/contain no-repeat",
+                }}
+              />
+            ) : (
+              <RotateCcw size={19} />
+            )}
           </button>
         )}
 
@@ -137,17 +144,9 @@ export default function GameHUD({
           type="button"
           className={BUTTON_CLASS}
           onClick={onToggleFullscreen}
-          aria-label={
-            isFullscreen
-              ? "Exit fullscreen"
-              : "Enter fullscreen"
-          }
+          aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
         >
-          {isFullscreen ? (
-            <Minimize size={19} />
-          ) : (
-            <Maximize size={19} />
-          )}
+          {isFullscreen ? <Minimize size={19} /> : <Maximize size={19} />}
         </button>
       </div>
     </div>
@@ -158,10 +157,12 @@ function Stat({
   label,
   value,
   danger = false,
+  snakeTheme = false,
 }: {
   label: string;
   value: number | string;
   danger?: boolean;
+  snakeTheme?: boolean;
 }) {
   return (
     <div
@@ -174,22 +175,22 @@ function Stat({
       <p
         className={
           "text-[10px] font-semibold " +
-          "uppercase tracking-wider " +
-          "text-slate-400"
+          "uppercase tracking-wider text-slate-400"
         }
       >
         {label}
       </p>
-
       <p
         className={
           "text-sm font-bold tabular-nums " +
-          (danger
-            ? "text-red-400"
-            : "text-white")
+          (danger ? "text-red-400" : "text-white")
         }
       >
-        {value}
+        {snakeTheme && typeof value === "number" ? (
+          <SnakeDigits value={value} />
+        ) : (
+          value
+        )}
       </p>
     </div>
   );

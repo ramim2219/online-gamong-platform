@@ -7,16 +7,16 @@ export const games: Game[] = [
     slug: "snake",
     title: "Snake Game",
     description:
-      "Collect food, grow your snake and avoid collisions.",
+      "Guide a baby snake through an endless neon jungle.",
 
     longDescription:
-      "Enjoy a classic arcade experience where you control a snake, collect food and try to achieve the highest possible score. The challenge increases as your snake grows longer.",
+      "Guide a friendly baby snake through the Endless Cyber Jungle. Collect red and golden apples, discover temporary power-ups, dodge jungle hazards and portals, and survive an endless sequence of increasingly challenging stages.",
 
     type: "2d",
     engine: "canvas",
     category: "arcade",
     difficulty: "easy",
-    status: "coming-soon",
+    status: "published",
 
     thumbnail: "/games/snake/thumbnail.webp",
     tags: ["snake", "arcade", "classic"],
@@ -29,21 +29,28 @@ export const games: Game[] = [
     instructions: [
       "Control the direction of the snake.",
       "Collect food to increase your score.",
-      "Avoid hitting walls and your own body.",
+      "Avoid your own body and hazards. Walls become dangerous from level 5.",
+      "Collect Golden Apples and special power-ups for temporary advantages.",
+      "Avoid rocks, cyber vines and active energy barriers; use portals carefully.",
+      "The game has no time limit or final level. Difficulty increases as you survive.",
       "Try to achieve a new high score.",
     ],
 
     controls: [
       { input: "Arrow Keys", action: "Move snake" },
       { input: "W A S D", action: "Alternative movement" },
-      { input: "Swipe", action: "Mobile movement" },
+      { input: "Swipe", action: "Mobile movement, including diagonal directions" },
+      { input: "Space / Escape", action: "Pause or resume" },
+      { input: "R", action: "Restart after confirmation" },
     ],
 
     features: [
-      "Classic arcade gameplay",
-      "Local high scores",
-      "Keyboard and touch controls",
-      "Quick restart",
+      "Endless progressive survival and five evolving jungle themes",
+      "Eight-direction keyboard and swipe movement",
+      "Red and Golden Apples plus five special power-ups",
+      "Jungle Rocks, Cyber Vines, Energy Barriers and Mystery Portals",
+      "Smooth animated snake with connected head, body and tail",
+      "Combo scoring, evolution, local high scores and sound effects",
     ],
   },
 

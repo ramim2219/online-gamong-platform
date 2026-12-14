@@ -70,6 +70,7 @@ export function useGameSession(
     useRef<HTMLDivElement>(null);
 
   const sdkRef = useRef<GameSDK | null>(null);
+  const menuSound = useRef<boolean | null>(null);
 
   const [requested, setRequested] =
     useState(false);
@@ -174,6 +175,7 @@ export function useGameSession(
 
         sdk = session;
         sdkRef.current = session;
+        if (entry.slug === "snake" && menuSound.current !== null) session.settings.update({ soundEnabled: menuSound.current });
 
         unsubscribers.push(
           session.events.on(
@@ -390,7 +392,13 @@ export function useGameSession(
   const toggleSound = useCallback(() => {
     const sdk = sdkRef.current;
 
-    if (!sdk) return;
+    if (!sdk) {
+      if (entry.slug === "snake") {
+        menuSound.current = !(menuSound.current ?? true);
+        setSnapshot(previous => ({ ...previous, soundEnabled: menuSound.current ?? true }));
+      }
+      return;
+    }
 
     sdk.settings.update({
       soundEnabled:
@@ -398,7 +406,7 @@ export function useGameSession(
     });
 
     focusGame();
-  }, [focusGame]);
+  }, [focusGame, entry.slug]);
 
   const remainingTime =
     entry.config.durationSeconds === undefined

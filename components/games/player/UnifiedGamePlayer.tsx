@@ -129,6 +129,7 @@ function RegisteredGamePlayer({
   };
 
   const handleRestart = () => {
+    if (entry.slug === "snake" && snapshot.state !== "game-over" && !window.confirm("Restart this run?")) return;
     prepareMobileFullscreen();
 
     restart();
@@ -200,12 +201,29 @@ function RegisteredGamePlayer({
     };
   }, [fullscreenRef, pause]);
 
+  useEffect(() => {
+    if (entry.slug !== "snake" || snapshot.state !== "idle" || !snapshot.soundEnabled) return;
+    const audio = new Audio("/games/snake/audio/sfx/background.ogg");
+    audio.loop = true;
+    audio.volume = .35;
+    const play = () => { void audio.play().catch(() => {}); };
+    play();
+    window.addEventListener("pointerdown", play);
+    return () => {
+      window.removeEventListener("pointerdown", play);
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    };
+  }, [entry.slug, snapshot.state, snapshot.soundEnabled]);
+
   const isRunning =
     snapshot.state === "running" &&
     !snapshot.error;
 
   const hud = (
     <GameHUD
+      snakeTheme={entry.slug === "snake"}
       state={snapshot.state}
       score={snapshot.score}
       highScore={snapshot.highScore}
@@ -282,6 +300,7 @@ function RegisteredGamePlayer({
             )}
 
           <GameOverlay
+            snakeTheme={entry.slug === "snake"}
             title={title}
             description={description}
             state={snapshot.state}
@@ -293,6 +312,8 @@ function RegisteredGamePlayer({
             onStart={handleStart}
             onResume={handleResume}
             onRestart={handleRestart}
+            soundEnabled={snapshot.soundEnabled}
+            onToggleSound={toggleSound}
             onRetry={handleRetry}
             onExitFullscreen={
               handleExitFullscreen
@@ -338,6 +359,7 @@ function RegisteredGamePlayer({
               </>
             )}
 
+            {entry.config.inputMode === "swipe" && <p>Use WASD, arrow keys or swipe to steer. Space pauses the snake.</p>}
             <p>
               Press P or Escape to pause while
               the game is focused.

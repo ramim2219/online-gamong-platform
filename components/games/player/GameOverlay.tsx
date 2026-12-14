@@ -1,22 +1,14 @@
-
 "use client";
 
+import SnakeDigits from "./SnakeDigits";
+import { useState } from "react";
 import {
-  AlertCircle,
-  Gamepad2,
-  LoaderCircle,
-  Pause,
-  Play,
-  RotateCcw,
-  Trophy,
+  AlertCircle, LoaderCircle, X,
 } from "lucide-react";
-
-import type {
-  GameResult,
-  GameState,
-} from "@/core/game-sdk";
+import type { GameResult, GameState } from "@/core/game-sdk";
 
 interface GameOverlayProps {
+  snakeTheme?: boolean;
   title: string;
   description: string;
   state: GameState;
@@ -25,219 +17,161 @@ interface GameOverlayProps {
   result: GameResult | null;
   error: string | null;
   isFullscreen: boolean;
+  soundEnabled?: boolean;
   onStart: () => void;
   onResume: () => void;
   onRestart: () => void;
   onRetry: () => void;
   onExitFullscreen: () => void;
+  onToggleSound?: () => void;
 }
 
-const PRIMARY =
-  "flex min-h-11 items-center justify-center " +
-  "gap-2 rounded-xl bg-violet-600 px-6 py-3 " +
-  "font-semibold text-white hover:bg-violet-500";
-
 const SECONDARY =
-  "flex min-h-11 items-center justify-center " +
-  "gap-2 rounded-xl border border-white/15 " +
-  "bg-slate-800 px-5 py-3 text-sm " +
-  "font-semibold text-white hover:bg-slate-700";
+  "rounded-xl border border-white/20 bg-slate-950/70 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800";
+
+function ArtDecoration({ file, label }: { file: string; label: string }) {
+  return <div role="img" aria-label={label} style={{ width: "min(82vw, 390px)", aspectRatio: "2.65 / 1", backgroundImage: `url(/games/snake/ui/buttons/${file.replaceAll("-", "_")}.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "contain" }} />;
+}
+
+function ArtDisplay({ file, label, value }: { file: string; label: string; value: number }) {
+  return (
+    <div role="img" aria-label={`${label}: ${value}`} className="relative mb-5 block" style={{ width: "min(42vw, 205px)", aspectRatio: "2.65 / 1", backgroundImage: `url(/games/snake/ui/buttons/${file.replaceAll("-", "_")}.png)`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "contain" }}>
+      <span className="absolute inset-x-0 bottom-0 translate-y-1/2 text-center text-sm font-black text-amber-200 drop-shadow-[0_0_5px_#000]"><SnakeDigits value={value} /></span>
+    </div>
+  );
+}
+
+function ArtButton({
+  file, label, onClick, width = "min(82vw, 390px)",
+}: {
+  file: string; label: string; onClick: () => void; width?: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="block shrink-0 transition-transform hover:scale-[1.035] active:scale-[0.97] focus-visible:outline focus-visible:outline-4 focus-visible:outline-cyan-300"
+      style={{
+        width,
+        aspectRatio: "2.65 / 1",
+        backgroundImage: `url(/games/snake/ui/buttons/${file.replaceAll("-", "_")}.png)`,
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        backgroundSize: "contain",
+      }}
+    >
+      <span className="sr-only">{label}</span>
+    </button>
+  );
+}
 
 export default function GameOverlay({
-  title,
-  description,
-  state,
-  score,
-  highScore,
-  result,
-  error,
-  isFullscreen,
-  onStart,
-  onResume,
-  onRestart,
-  onRetry,
-  onExitFullscreen,
+  snakeTheme, title, description, state, score, highScore,
+  result, error, isFullscreen, soundEnabled = true,
+  onStart, onResume, onRestart, onRetry, onExitFullscreen, onToggleSound,
 }: GameOverlayProps) {
-  if (state === "running" && !error) {
-    return null;
-  }
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const isError =
-    Boolean(error) || state === "error";
+  if (state === "running" && !error) return null;
+  const isError = Boolean(error) || state === "error";
+  const gameOver = state === "game-over";
+  const background = gameOver ? "gameover-background.webp" : "menu-background.webp";
 
   return (
     <div
-      className={
-        "absolute inset-0 z-40 flex " +
-        "flex-col items-center justify-center " +
-        "overflow-y-auto bg-slate-950/85 " +
-        "p-4 text-center text-white " +
-        "backdrop-blur-sm"
-      }
+      style={snakeTheme ? {
+        backgroundImage: `linear-gradient(#02061788,#020617aa),url(/games/snake/backgrounds/${background})`,
+        backgroundSize: "cover", backgroundPosition: "center",
+      } : undefined}
+      className="absolute inset-0 z-40 flex flex-col items-center justify-center overflow-y-auto bg-slate-950/90 p-3 text-center text-white backdrop-blur-sm"
     >
-      <div
-        className={
-          "flex w-full max-w-sm flex-col " +
-          "items-center gap-4"
-        }
-      >
+      <div className="flex w-full max-w-lg flex-col items-center gap-2">
         {isError ? (
           <>
-            <AlertCircle
-              size={42}
-              className="text-red-400"
-            />
-
-            <h2 className="text-xl font-bold">
-              Game Unavailable
-            </h2>
-
-            <p className="text-sm text-slate-300">
-              {error || "Something went wrong."}
-            </p>
-
-            <button
-              type="button"
-              className={PRIMARY}
-              onClick={onRetry}
-            >
-              <RotateCcw size={18} />
-              Try Again
-            </button>
+            <AlertCircle size={42} className="text-red-400" />
+            <h2 className="text-xl font-bold">Game Unavailable</h2>
+            <p className="text-sm text-slate-300">{error || "Something went wrong."}</p>
+            <button type="button" className={SECONDARY} onClick={onRetry}>Try Again</button>
           </>
         ) : state === "idle" ? (
           <>
-            <Gamepad2
-              size={46}
-              className="text-violet-400"
-            />
-
-            <h2 className="text-2xl font-bold">
-              {title}
-            </h2>
-
-            <p className="text-sm text-slate-300">
-              {description}
-            </p>
-
-            <button
-              type="button"
-              className={PRIMARY}
-              onClick={onStart}
-            >
-              <Play size={19} />
-              Play Now
-            </button>
+            {snakeTheme && <p className="text-xs font-black tracking-[.3em] text-emerald-200">ENDLESS CYBER JUNGLE</p>}
+            <h2 className="text-2xl font-black text-white drop-shadow-lg">{title}</h2>
+            <p className="max-w-sm text-sm text-slate-200">{description}</p>
+            {snakeTheme ? (
+              <>
+                <ArtButton file="play-now" label="Play Now" onClick={onStart} />
+                <div className="flex w-full items-center justify-center gap-2">
+                  <ArtButton file="settings" label="Settings" width="min(42vw, 205px)" onClick={() => setSettingsOpen(true)} />
+                  <ArtDisplay file="high-score" label="High Score" value={highScore} />
+                </div>
+              </>
+            ) : (
+              <button type="button" className={SECONDARY} onClick={onStart}>Play Now</button>
+            )}
           </>
-        ) : state === "initializing" ||
-          state === "ready" ? (
+        ) : state === "initializing" || state === "ready" ? (
           <>
-            <LoaderCircle
-              size={42}
-              className={
-                "animate-spin text-violet-400"
-              }
-            />
-
-            <h2 className="text-lg font-bold">
-              Loading Game...
-            </h2>
-
-            <p className="text-sm text-slate-400">
-              Preparing your game session.
-            </p>
+            <LoaderCircle size={42} className="animate-spin text-emerald-300" />
+            <h2 className="text-lg font-bold">Loading Game...</h2>
+            <p className="text-sm text-slate-300">Preparing your game session.</p>
           </>
         ) : state === "paused" ? (
           <>
-            <Pause
-              size={42}
-              className="text-violet-400"
-            />
-
-            <h2 className="text-2xl font-bold">
-              Game Paused
-            </h2>
-
-            <button
-              type="button"
-              className={PRIMARY}
-              onClick={onResume}
-            >
-              <Play size={18} />
-              Resume
-            </button>
-
-            <button
-              type="button"
-              className={SECONDARY}
-              onClick={onRestart}
-            >
-              <RotateCcw size={18} />
-              Restart
-            </button>
-          </>
-        ) : state === "game-over" ? (
-          <>
-            <Trophy
-              size={46}
-              className="text-amber-400"
-            />
-
-            <h2 className="text-2xl font-bold">
-              Game Over
-            </h2>
-
-            <div className="grid w-full grid-cols-2 gap-3">
-              <div className="rounded-xl bg-slate-800 p-3">
-                <p className="text-sm text-slate-400">
-                  Score
-                </p>
-
-                <p className="text-2xl font-bold">
-                  {result?.score ?? score}
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-slate-800 p-3">
-                <p className="text-sm text-slate-400">
-                  Best Score
-                </p>
-
-                <p className="text-2xl font-bold">
-                  {result?.highScore ?? highScore}
-                </p>
-              </div>
-            </div>
-
-            {result?.isNewHighScore && (
-              <p className="font-semibold text-amber-400">
-                New High Score!
-              </p>
+            <h2 className="text-2xl font-black text-white">GAME PAUSED</h2>
+            {snakeTheme ? (
+              <>
+                <ArtButton file="resume" label="Resume" onClick={onResume} />
+                <ArtButton file="restart" label="Restart" onClick={onRestart} />
+                <ArtButton file="settings" label="Settings" width="min(65vw, 300px)" onClick={() => setSettingsOpen(true)} />
+              </>
+            ) : (
+              <>
+                <button type="button" className={SECONDARY} onClick={onResume}>Resume</button>
+                <button type="button" className={SECONDARY} onClick={onRestart}>Restart</button>
+              </>
             )}
-
-            <button
-              type="button"
-              className={PRIMARY}
-              onClick={onRestart}
-            >
-              <RotateCcw size={18} />
-              Play Again
-            </button>
           </>
-        ) : (
-          <p>Game session unavailable.</p>
-        )}
+        ) : gameOver ? (
+          <>
+            {snakeTheme ? (
+              <>
+                <ArtDecoration file="game-over" label="Game Over" />
+                <div className="grid w-full max-w-sm grid-cols-2 gap-2 rounded-xl border border-emerald-300/30 bg-slate-950/70 p-3">
+                  <div><p className="text-xs text-emerald-200">FINAL SCORE</p><p className="text-2xl font-black"><SnakeDigits value={result?.score ?? score} /></p></div>
+                  <div><p className="text-xs text-emerald-200">BEST SCORE</p><p className="text-2xl font-black"><SnakeDigits value={result?.highScore ?? highScore} /></p></div>
+                </div>
+                <ArtButton file="restart" label="Play Again" onClick={onRestart} />
+              </>
+            ) : (
+              <>
+                <h2 className="text-2xl font-bold">Game Over</h2>
+                <p>Score: {result?.score ?? score} · Best: {result?.highScore ?? highScore}</p>
+                <button type="button" className={SECONDARY} onClick={onRestart}>Play Again</button>
+              </>
+            )}
+            {result?.isNewHighScore && <p className="font-bold text-amber-300">NEW HIGH SCORE!</p>}
+          </>
+        ) : null}
 
         {isFullscreen && (
-          <button
-            type="button"
-            className={SECONDARY}
-            onClick={onExitFullscreen}
-          >
-            Exit Fullscreen
-          </button>
+          <button type="button" className={SECONDARY} onClick={onExitFullscreen}>Exit Fullscreen</button>
         )}
       </div>
+
+      {snakeTheme && settingsOpen && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4">
+          <section className="w-full max-w-sm rounded-2xl border border-emerald-300/40 bg-[#031b24] p-4 shadow-[0_0_35px_#00ff9955]">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-xl font-black text-white">GAME SETTINGS</h3>
+              <button type="button" aria-label="Close settings" onClick={() => setSettingsOpen(false)} className="rounded-lg p-2 text-white hover:bg-white/10"><X /></button>
+            </div>
+            <ArtButton file={soundEnabled ? "sound-on" : "sound-off"} label={`Sound ${soundEnabled ? "On" : "Off"}`} onClick={() => onToggleSound?.()} width="min(82vw, 360px)" />
+            <button type="button" onClick={() => setSettingsOpen(false)} className="mt-3 w-full rounded-xl bg-emerald-500 px-4 py-3 font-black text-slate-950">Done</button>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
