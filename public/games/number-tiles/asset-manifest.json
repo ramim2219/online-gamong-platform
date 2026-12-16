@@ -1,0 +1,42 @@
+{
+  "version": "4.3",
+  "backgrounds": [
+    "backgrounds/game-background.jpg"
+  ],
+  "runtime_images": [
+    "thumbnail.webp",
+    "ui/how-to-play.jpg",
+    "ui/combos/combo-x2.png",
+    "ui/combos/combo-x3.png",
+    "ui/combos/combo-x4.png",
+    "ui/combos/combo-x5.png",
+    "ui/combos/nice.png",
+    "ui/combos/unbelievable.png"
+  ],
+  "tile_bases": "tiles/base/*.png",
+  "number_glyphs": "fonts/glyphs/*.png",
+  "music": [
+    "audio/music/menu-background-music.ogg",
+    "audio/music/gameplay-background-music.ogg"
+  ],
+  "sfx": [
+    "game-over.ogg",
+    "combo-bonus.ogg",
+    "merge-small.ogg",
+    "merge-multi.ogg",
+    "chain-merge.ogg",
+    "tile-shoot.ogg",
+    "tile-land.ogg",
+    "button-click.ogg",
+    "invalid-move.ogg",
+    "power-up.ogg"
+  ],
+  "design_references": [
+    "design-reference/gameplay-layout-reference.jpg",
+    "design-reference/combo-sticker-sheet.png"
+  ],
+  "rules": [
+    "docs/NUMBER_TILES_COMPLETE_RULES_v4.md",
+    "docs/NUMBER_TILES_COMPLETE_RULES_v4.pdf"
+  ]
+}

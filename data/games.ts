@@ -3,6 +3,17 @@ import type { Game } from "@/types/game";
 
 export const games: Game[] = [
   {
+    id: "game-006", slug: "number-tiles", title: "Number Tiles",
+    description: "Drop matching tiles and create endless chain merges.",
+    longDescription: "An endless five-column number puzzle. Blocks fly from the bottom launcher, attach at the top of a column, merge in four directions, trigger combo celebrations, and generate new values randomly from 2 up to the highest unlocked tile.",
+    type: "2d", engine: "dom", category: "puzzle", difficulty: "easy", status: "published",
+    thumbnail: "/games/number-tiles/thumbnail.webp", tags: ["numbers","merge","puzzle"],
+    featured: true, popular: false, mobileSupported: true, desktopSupported: true,
+    instructions: ["Blocks slide upward from the bottom launcher and attach at the top of your selected column.","Merge equal connected tiles up, down, left and right; diagonal matches do not count.","Use up to 3 lives to discard an unwanted current block.","New blocks are randomly chosen from 2 up to the highest unlocked tile in the current run.","Combo display starts from X2. Exactly 3 chain merges show NICE and more than 3 show UNBELIEVABLE, hiding the combo badge while the celebration is shown.","Keep playing until the stable board is full."],
+    controls: [{input:"Tap / Click",action:"Launch Current Block into a column"},{input:"Left / Right",action:"Select column"},{input:"Space / Enter",action:"Launch block"},{input:"Discard",action:"Spend 1 life to skip Current Block"},{input:"Escape",action:"Pause / Resume"}],
+    features: ["5 × 6 board","Bottom-to-top block flight animation","Top-attached columns","3 discard lives","Random next blocks from 2 to highest unlocked tile","Four-direction exponential merges","Combo starts from X2","NICE / UNBELIEVABLE celebrations","Unlimited BigInt values","Local best score","Music and sound settings"],
+  },
+  {
     id: "game-001",
     slug: "snake",
     title: "Snake Game",

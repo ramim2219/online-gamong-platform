@@ -322,56 +322,6 @@ function RegisteredGamePlayer({
         </div>
       </GameFullscreen>
 
-      {!isFullscreen && (
-        <section
-          className={
-            "space-y-3 rounded-2xl " +
-            "border border-border bg-card p-4"
-          }
-        >
-          <h3 className="font-semibold">
-            How to Play
-          </h3>
-
-          <div
-            className={
-              "space-y-2 text-sm " +
-              "text-muted-foreground"
-            }
-          >
-            {entry.config.inputMode ===
-              "joystick" && (
-              <>
-                <p>
-                  Desktop: Use WASD or Arrow
-                  Keys to move.
-                </p>
-
-                <p>
-                  Mobile: Use the virtual
-                  joystick to move.
-                </p>
-
-                <p>
-                  Release the joystick to stop
-                  movement.
-                </p>
-              </>
-            )}
-
-            {entry.config.inputMode === "swipe" && <p>Use WASD, arrow keys or swipe to steer. Space pauses the snake.</p>}
-            <p>
-              Press P or Escape to pause while
-              the game is focused.
-            </p>
-
-            <p>
-              Use fullscreen for a better
-              gaming experience.
-            </p>
-          </div>
-        </section>
-      )}
     </div>
   );
 }

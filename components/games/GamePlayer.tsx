@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import NumberTilesLoader from "./player/NumberTilesLoader";
 
 import {
   Gamepad2,
@@ -20,6 +21,8 @@ interface GamePlayerProps {
 export default function GamePlayer({
   game,
 }: GamePlayerProps) {
+  if (game.slug === "number-tiles" && game.status === "published") return <NumberTilesLoader />;
+
   const isComingSoon =
     game.status === "coming-soon";
 

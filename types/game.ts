@@ -59,4 +59,5 @@ export interface Game {
   instructions?: string[];
   controls?: GameControl[];
   features?: string[];
+  tips?: string[];
 }

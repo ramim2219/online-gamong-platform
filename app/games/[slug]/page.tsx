@@ -10,8 +10,6 @@ import Breadcrumb from "@/components/shared/Breadcrumb";
 
 import GameDetailsHeader from "@/components/games/GameDetailsHeader";
 import GamePlayer from "@/components/games/GamePlayer";
-import GameInformation from "@/components/games/GameInformation";
-import GameInstructions from "@/components/games/GameInstructions";
 import RelatedGames from "@/components/games/RelatedGames";
 
 import {
@@ -146,16 +144,6 @@ async function GameDetailsContent({
       <GameDetailsHeader game={game} />
 
       <GamePlayer game={game} />
-
-      <div className="grid items-start gap-6 xl:grid-cols-3">
-        <div className="min-w-0 xl:col-span-2">
-          <GameInstructions game={game} />
-        </div>
-
-        <div className="min-w-0">
-          <GameInformation game={game} />
-        </div>
-      </div>
 
       <RelatedGames game={game} />
     </Container>

@@ -1,0 +1,32 @@
+{
+  "game": "Number Tiles",
+  "version": "1.0",
+  "design_theme": "Candy Jelly Puzzle",
+  "core_rules": {
+    "board": "5 columns x 6 rows",
+    "starting_tile": 2,
+    "merge_directions": [
+      "up",
+      "down",
+      "left",
+      "right"
+    ],
+    "diagonal_merge": false,
+    "merge_formula": "newValue = oldValue * connectedGroupSize",
+    "group_size": "2 or more connected equal-value tiles",
+    "chain_merge": "Repeat until no matching orthogonal group remains",
+    "spawn_during_merge": false,
+    "spawn_after_chain": true,
+    "maximum_number": null,
+    "game_over": "Stable board is full and no legal placement or merge remains"
+  },
+  "assets": {
+    "backgrounds": 4,
+    "tile_base_png": 26,
+    "buttons_png": 20,
+    "icon_png": 15,
+    "hud_png": 6,
+    "sfx_wav": 15,
+    "music_wav": 2
+  }
+}
