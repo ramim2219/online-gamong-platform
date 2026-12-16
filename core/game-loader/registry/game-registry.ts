@@ -4,7 +4,19 @@ import type {
 } from "../types/game-loader.types";
 
 const registry: readonly GameRegistryEntry[] = [
-  {id:"game-001",slug:"snake",engine:"canvas",config:{aspectRatio:1,inputMode:"swipe",autoFullscreenOnMobile:true,autoPauseOnBlur:true},load:async()=> (await import("@/games/snake")).createSnakeGame},
+  {
+    id: "game-001",
+    slug: "snake",
+    engine: "canvas",
+    config: {
+      aspectRatio: 1,
+      inputMode: "swipe",
+      autoFullscreenOnMobile: true,
+      autoPauseOnBlur: true,
+    },
+    load: async () =>
+      (await import("@/games/snake")).createSnakeGame,
+  },
   {
     id: "game-004",
 

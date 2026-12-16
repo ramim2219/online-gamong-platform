@@ -15,11 +15,15 @@ export default function GameInfoPanel({ game }: { game: Game }) {
     { id: "tips", label: "Tips & Tricks", icon: Lightbulb },
   ];
   const tips = game.tips ?? game.features ?? [];
+  const isSnake = game.slug === "snake";
 
   return (
-    <div className="border-t border-border bg-card/40" aria-label={`${game.title} game information`}>
+    <div
+      className={`border-t ${isSnake ? "border-emerald-400/20 bg-[#04151a]" : "border-border bg-card/40"}`}
+      aria-label={`${game.title} game information`}
+    >
       <div className="p-3 sm:p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Game information</p>
+        <p className={`mb-3 text-xs font-semibold uppercase tracking-wider ${isSnake ? "text-emerald-300" : "text-muted"}`}>Game information</p>
         <div className="flex flex-wrap gap-2" aria-label="Game information buttons">
           {tabs.map(({ id, label, icon: Icon }) => {
             const isActive = active === id;
@@ -30,9 +34,15 @@ export default function GameInfoPanel({ game }: { game: Game }) {
                 aria-expanded={isActive}
                 aria-controls={`game-info-${game.slug}-${id}`}
                 onClick={() => setActive(isActive ? null : id)}
-                className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${isActive ? "border-primary bg-primary/10 text-foreground" : "border-border bg-surface text-muted hover:border-primary/50 hover:text-foreground"}`}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 ${isSnake
+                  ? isActive
+                    ? "border-emerald-300 bg-emerald-400/15 text-emerald-100 shadow-[0_0_18px_rgba(16,185,129,0.22)] focus-visible:ring-emerald-300"
+                    : "border-emerald-400/35 bg-[#06232a] text-cyan-100 shadow-[inset_0_0_12px_rgba(16,185,129,0.08)] hover:border-emerald-300/80 hover:bg-[#08313a] focus-visible:ring-emerald-300"
+                  : isActive
+                    ? "border-primary bg-primary/10 text-foreground focus-visible:ring-primary"
+                    : "border-border bg-surface text-muted hover:border-primary/50 hover:text-foreground focus-visible:ring-primary"}`}
               >
-                <Icon size={16} aria-hidden="true" />
+                <Icon size={16} aria-hidden="true" className={isSnake ? "text-emerald-300" : ""} />
                 {label}
                 <ChevronDown size={14} aria-hidden="true" className={`transition-transform ${isActive ? "rotate-180" : ""}`} />
               </button>

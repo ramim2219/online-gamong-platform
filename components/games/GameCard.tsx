@@ -1,6 +1,4 @@
 
-import Link from "next/link";
-
 import {
   ArrowUpRight,
   Clock3,
@@ -10,6 +8,7 @@ import {
 import type { Game } from "@/types/game";
 
 import GameThumbnail from "@/components/games/GameThumbnail";
+import GameLaunchLink from "@/components/games/GameLaunchLink";
 
 interface GameCardProps {
   game: Game;
@@ -32,9 +31,10 @@ export default function GameCard({
     game.status === "published";
 
   return (
-    <Link
+    <GameLaunchLink
       href={`/games/${game.slug}`}
-      aria-label={
+      launchFullscreen={isPlayable}
+      ariaLabel={
         isPlayable
           ? `Play ${game.title}`
           : `View ${game.title} details`
@@ -116,6 +116,6 @@ export default function GameCard({
 
       </div>
 
-    </Link>
+    </GameLaunchLink>
   );
 }

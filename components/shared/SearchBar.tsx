@@ -1,8 +1,7 @@
-
 "use client";
 
 import { useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { KeyboardEvent } from "react";
 
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
@@ -17,18 +16,11 @@ export default function SearchBar({
   onSearch,
 }: SearchBarProps) {
   const router = useRouter();
-
   const inputRef = useRef<HTMLInputElement>(null);
-
   const [query, setQuery] = useState("");
 
-  function handleSubmit(
-    event: FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault();
-
+  function submitSearch() {
     const normalizedQuery = query.trim();
-
     const params = new URLSearchParams();
 
     if (normalizedQuery) {
@@ -44,18 +36,29 @@ export default function SearchBar({
     onSearch?.();
   }
 
+  function handleInputKeyDown(
+    event: KeyboardEvent<HTMLInputElement>
+  ) {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) {
+      return;
+    }
+
+    event.preventDefault();
+    submitSearch();
+  }
+
   function clearSearch() {
     setQuery("");
     inputRef.current?.focus();
   }
 
   return (
-    <form
+    <div
       role="search"
-      onSubmit={handleSubmit}
+      aria-label="Site search"
+      suppressHydrationWarning
       className={`relative flex w-full min-w-0 items-center ${className}`}
     >
-
       <Search
         size={18}
         aria-hidden="true"
@@ -63,16 +66,14 @@ export default function SearchBar({
       />
 
       <input
-        suppressHydrationWarning
         ref={inputRef}
         type="search"
         value={query}
         maxLength={100}
         autoComplete="off"
         enterKeyHint="search"
-        onChange={(event) =>
-          setQuery(event.target.value)
-        }
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={handleInputKeyDown}
         placeholder="Search games..."
         aria-label="Search games"
         className="h-12 w-full min-w-0 rounded-xl border border-border bg-card pl-10 pr-24 text-base text-foreground outline-none placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 md:text-sm"
@@ -90,13 +91,13 @@ export default function SearchBar({
       )}
 
       <button
-        type="submit"
+        type="button"
+        onClick={submitSearch}
         aria-label="Submit search"
         className="absolute right-1 flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-white transition-colors hover:bg-primary-hover"
       >
         <Search size={18} aria-hidden="true" />
       </button>
-
-    </form>
+    </div>
   );
 }

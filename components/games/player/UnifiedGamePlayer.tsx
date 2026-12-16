@@ -4,6 +4,7 @@
 import {
   useEffect,
   useCallback,
+  useRef,
 } from "react";
 
 import {
@@ -167,39 +168,15 @@ function RegisteredGamePlayer({
     focusGame();
   };
 
+  const previousFullscreen = useRef(isFullscreen);
+
   useEffect(() => {
-    let wasNativeFullscreen =
-      document.fullscreenElement ===
-      fullscreenRef.current;
+    if (previousFullscreen.current && !isFullscreen) {
+      pause();
+    }
 
-    const handleChange = () => {
-      const isNativeFullscreen =
-        document.fullscreenElement ===
-        fullscreenRef.current;
-
-      if (
-        wasNativeFullscreen &&
-        !isNativeFullscreen
-      ) {
-        pause();
-      }
-
-      wasNativeFullscreen =
-        isNativeFullscreen;
-    };
-
-    document.addEventListener(
-      "fullscreenchange",
-      handleChange
-    );
-
-    return () => {
-      document.removeEventListener(
-        "fullscreenchange",
-        handleChange
-      );
-    };
-  }, [fullscreenRef, pause]);
+    previousFullscreen.current = isFullscreen;
+  }, [isFullscreen, pause]);
 
   useEffect(() => {
     if (entry.slug !== "snake" || snapshot.state !== "idle" || !snapshot.soundEnabled) return;
@@ -241,7 +218,7 @@ function RegisteredGamePlayer({
   );
 
   return (
-    <div className="w-full min-w-0 space-y-5">
+    <div className={isFullscreen ? "h-full min-h-0 w-full min-w-0" : "w-full min-w-0 space-y-5"}>
       {!isFullscreen && hud}
 
       <GameFullscreen

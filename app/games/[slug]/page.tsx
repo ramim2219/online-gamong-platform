@@ -128,7 +128,7 @@ async function GameDetailsContent({
   }
 
   return (
-    <Container className="space-y-7 py-6 sm:space-y-9 sm:py-8">
+    <Container className="game-details-page space-y-7 py-6 sm:space-y-9 sm:py-8">
       <Breadcrumb
         items={[
           {

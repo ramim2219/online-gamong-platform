@@ -7,129 +7,144 @@ import {
   useState,
 } from "react";
 
+import {
+  GAME_FULLSCREEN_CHANGE_EVENT,
+  clearGameLaunchFullscreenRequest,
+  exitGameLaunchFullscreen,
+  isGameLaunchFullscreenActive,
+  notifyGameFullscreenChange,
+} from "@/lib/game-fullscreen";
+
 export function useGameFullscreen() {
-  const fullscreenRef =
-    useRef<HTMLDivElement>(null);
+  const fullscreenRef = useRef<HTMLDivElement>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
-  const [isFullscreen, setIsFullscreen] =
-    useState(false);
+  const enterFullscreen = useCallback(async () => {
+    const element = fullscreenRef.current;
 
-  const enterFullscreen =
-    useCallback(async () => {
-      const element =
-        fullscreenRef.current;
+    if (!element) return;
 
-      if (!element) {
-        return;
-      }
-
+    if (isGameLaunchFullscreenActive()) {
       setIsFullscreen(true);
+      return;
+    }
 
-      try {
-        if (
-          typeof element.requestFullscreen ===
-          "function"
-        ) {
-          await element.requestFullscreen();
-        }
-      } catch {
-        // CSS fullscreen fallback remains active.
+    setIsFullscreen(true);
+
+    try {
+      if (typeof element.requestFullscreen === "function") {
+        await element.requestFullscreen();
       }
-    }, []);
+    } catch {
+      // Keep the fixed-position CSS fullscreen fallback active.
+    }
+  }, []);
 
-  const exitFullscreen =
-    useCallback(async () => {
-      setIsFullscreen(false);
+  const exitFullscreen = useCallback(async () => {
+    setIsFullscreen(false);
 
-      try {
-        if (
-          document.fullscreenElement ===
-          fullscreenRef.current
-        ) {
-          await document.exitFullscreen();
-        }
-      } catch {
-        // CSS fullscreen is already disabled.
+    if (isGameLaunchFullscreenActive()) {
+      await exitGameLaunchFullscreen();
+      return;
+    }
+
+    try {
+      if (
+        document.fullscreenElement === fullscreenRef.current &&
+        typeof document.exitFullscreen === "function"
+      ) {
+        await document.exitFullscreen();
       }
-    }, []);
+    } catch {
+      // The CSS fullscreen state is already disabled.
+    }
 
-  const toggleFullscreen =
-    useCallback(async () => {
-      if (isFullscreen) {
-        await exitFullscreen();
-      } else {
-        await enterFullscreen();
-      }
-    }, [
-      isFullscreen,
-      enterFullscreen,
-      exitFullscreen,
-    ]);
+    clearGameLaunchFullscreenRequest();
+    notifyGameFullscreenChange();
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    if (isFullscreen) {
+      await exitFullscreen();
+    } else {
+      await enterFullscreen();
+    }
+  }, [isFullscreen, enterFullscreen, exitFullscreen]);
 
   useEffect(() => {
-    const handleFullscreenChange = () => {
-      if (!document.fullscreenElement) {
-        setIsFullscreen(false);
+    let wasDocumentFullscreen =
+      document.fullscreenElement === document.documentElement;
+
+    const syncFullscreenState = () => {
+      const isDocumentFullscreen =
+        document.fullscreenElement === document.documentElement;
+
+      if (
+        wasDocumentFullscreen &&
+        !isDocumentFullscreen &&
+        document.fullscreenElement === null
+      ) {
+        clearGameLaunchFullscreenRequest();
       }
+
+      const isOwnFullscreen =
+        document.fullscreenElement === fullscreenRef.current;
+
+      setIsFullscreen(
+        isOwnFullscreen ||
+        isDocumentFullscreen ||
+        isGameLaunchFullscreenActive()
+      );
+
+      wasDocumentFullscreen = isDocumentFullscreen;
     };
+
+    syncFullscreenState();
 
     document.addEventListener(
       "fullscreenchange",
-      handleFullscreenChange
+      syncFullscreenState
+    );
+    window.addEventListener(
+      GAME_FULLSCREEN_CHANGE_EVENT,
+      syncFullscreenState
     );
 
     return () => {
       document.removeEventListener(
         "fullscreenchange",
-        handleFullscreenChange
+        syncFullscreenState
+      );
+      window.removeEventListener(
+        GAME_FULLSCREEN_CHANGE_EVENT,
+        syncFullscreenState
       );
     };
   }, []);
 
   useEffect(() => {
-    if (!isFullscreen) {
-      return;
-    }
+    if (!isFullscreen) return;
 
-    const previousOverflow =
-      document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const previousOverscroll = document.body.style.overscrollBehavior;
 
-    const previousHtmlOverflow =
-      document.documentElement.style.overflow;
-
-    const previousOverscroll =
-      document.body.style.overscrollBehavior;
-
-    document.body.style.overflow =
-      "hidden";
-
-    document.documentElement.style.overflow =
-      "hidden";
-
-    document.body.style.overscrollBehavior =
-      "none";
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
 
     return () => {
-      document.body.style.overflow =
-        previousOverflow;
-
-      document.documentElement.style.overflow =
-        previousHtmlOverflow;
-
-      document.body.style.overscrollBehavior =
-        previousOverscroll;
+      document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.body.style.overscrollBehavior = previousOverscroll;
     };
   }, [isFullscreen]);
 
   return {
     fullscreenRef,
-
     isFullscreen,
-
     enterFullscreen,
-
     exitFullscreen,
-
     toggleFullscreen,
   };
 }

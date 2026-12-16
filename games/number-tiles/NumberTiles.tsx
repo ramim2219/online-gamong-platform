@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { recordRecentlyPlayed } from "@/core/storage";
+import {
+  GAME_FULLSCREEN_CHANGE_EVENT,
+  clearGameLaunchFullscreenRequest,
+  exitGameLaunchFullscreen,
+  isGameLaunchFullscreenActive,
+} from "@/lib/game-fullscreen";
 import { emptyBoard, landing, resolve, nextValue, formatValue, COLS, type Board } from "./model";
 import styles from "./number-tiles.module.css";
 
@@ -104,7 +110,76 @@ export default function NumberTiles() {
     window.addEventListener("blur", pause); document.addEventListener("visibilitychange", hidden);
     return () => { window.removeEventListener("blur", pause); document.removeEventListener("visibilitychange", hidden); };
   }, []);
-  useEffect(() => { if (!full) return; const old = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = old; }; }, [full]);
+  useEffect(() => {
+    if (!full) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [full]);
+
+  useEffect(() => {
+    let wasDocumentFullscreen =
+      document.fullscreenElement === document.documentElement;
+    let wasFullscreen = isGameLaunchFullscreenActive();
+
+    const syncFullscreen = () => {
+      const isDocumentFullscreen =
+        document.fullscreenElement === document.documentElement;
+
+      if (
+        wasDocumentFullscreen &&
+        !isDocumentFullscreen &&
+        document.fullscreenElement === null
+      ) {
+        clearGameLaunchFullscreenRequest();
+      }
+
+      const nextFullscreen =
+        isDocumentFullscreen || isGameLaunchFullscreenActive();
+
+      if (
+        wasFullscreen &&
+        !nextFullscreen &&
+        screenRef.current === "playing"
+      ) {
+        go("paused");
+      }
+
+      setFull(nextFullscreen);
+      wasDocumentFullscreen = isDocumentFullscreen;
+      wasFullscreen = nextFullscreen;
+    };
+
+    syncFullscreen();
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    window.addEventListener(GAME_FULLSCREEN_CHANGE_EVENT, syncFullscreen);
+
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      window.removeEventListener(GAME_FULLSCREEN_CHANGE_EVENT, syncFullscreen);
+    };
+  }, []);
+
+  function handleExitFullscreen() {
+    if (screenRef.current === "playing") {
+      go("paused");
+    }
+
+    setFull(false);
+    void exitGameLaunchFullscreen();
+  }
+
+  function handleToggleFullscreen() {
+    if (full) {
+      handleExitFullscreen();
+    } else {
+      setFull(true);
+    }
+  }
 
   function sfx(name: string) {
     if (!soundRef.current) return;
@@ -218,14 +293,14 @@ export default function NumberTiles() {
 
   return <div ref={root} tabIndex={0} className={`${styles.root} ${full ? styles.full : ""}`} style={rootStyle} onKeyDown={e => {
     if (e.target instanceof HTMLButtonElement && (e.key === "Enter" || e.key === " ")) return;
-    if (e.key === "Escape") { if (settings) setSettings(false); else if (screen === "playing") go("paused"); else if (screen === "paused") go("playing"); else setFull(false); return; }
+    if (e.key === "Escape") { if (settings) setSettings(false); else if (screen === "playing") go("paused"); else if (full) handleExitFullscreen(); else if (screen === "paused") go("playing"); return; }
     if (screen !== "playing" || settings) return;
     if (["ArrowLeft", "ArrowRight", " ", "Enter"].includes(e.key)) e.preventDefault();
     if (e.key === "ArrowLeft") setSelected(v => Math.max(0, v - 1));
     if (e.key === "ArrowRight") setSelected(v => Math.min(4, v + 1));
     if ((e.key === " " || e.key === "Enter") && !e.repeat) void shoot(selected);
   }}>
-    <button className={styles.fullButton} onClick={() => setFull(v => !v)}>{full ? "Exit fullscreen" : "Fullscreen"}</button>
+    <button className={styles.fullButton} onClick={handleToggleFullscreen}>{full ? "Exit fullscreen" : "Fullscreen"}</button>
     {screen === "menu" ? <div className={styles.menu}>
       <div className={styles.logo}>NUMBER <span>TILES</span></div>
       <p className={styles.tagline}>TOP STACK • MERGE • GO BEYOND</p>

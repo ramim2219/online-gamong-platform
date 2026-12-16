@@ -20,6 +20,7 @@ describe("Game Runtime Registry", () => {
     ).toBe(true);
   });
 
+
   it("finds a game by ID", () => {
     const entry =
       getGameRegistryEntry("game-004");
@@ -71,6 +72,10 @@ describe("Game Runtime Registry", () => {
 
     expect(
       isGameRegistered("2048")
+    ).toBe(false);
+
+    expect(
+      isGameRegistered("sort-flow-3d")
     ).toBe(false);
 
     expect(

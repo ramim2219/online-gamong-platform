@@ -5,6 +5,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import Link from "next/link";
+import GameLaunchLink from "@/components/games/GameLaunchLink";
 import {
   Clock3,
   Gamepad2,
@@ -118,9 +119,10 @@ export default function RecentlyPlayedGames({
               key={game.id}
               className="flex min-w-0 flex-col rounded-2xl border border-border bg-surface p-2 sm:p-3"
             >
-              <Link
+              <GameLaunchLink
                 href={`/games/${game.slug}`}
-                aria-label={`Play ${game.title} again`}
+                launchFullscreen={game.status === "published"}
+                ariaLabel={`Play ${game.title} again`}
                 className="group block min-w-0"
               >
                 <GameThumbnail game={game} />
@@ -130,7 +132,7 @@ export default function RecentlyPlayedGames({
                 <p className="mt-1 line-clamp-2 px-1 text-xs leading-relaxed text-muted">
                   {game.description}
                 </p>
-              </Link>
+              </GameLaunchLink>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border px-1 pt-3">
                 <span className="inline-flex items-center gap-1 text-xs text-muted">

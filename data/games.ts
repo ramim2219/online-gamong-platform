@@ -201,7 +201,7 @@ export const games: Game[] = [
     ],
   },
 
-  {
+{
     id: "game-005",
     slug: "car-racing-3d",
     title: "Car Racing 3D",

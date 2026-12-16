@@ -67,3 +67,7 @@
 @media(max-height:760px){.root{min-height:560px;padding-top:28px}.game{gap:5px}.board{max-height:51dvh;min-height:275px}.launcher{min-height:126px}.currentBlock{width:72px}.currentBlock .tile{width:72px;height:72px}.nextBlock{width:48px}.nextBlock .tile{width:48px;height:48px}}
 @media(max-width:390px){.root{padding-left:8px;padding-right:8px}.game{gap:5px}.stats{grid-template-columns:42px minmax(0,1fr) minmax(0,1fr);gap:4px}.pauseButton{width:40px;height:40px}.stat{font-size:9px;padding:2px 4px}.launcher{gap:16px;min-height:136px}.currentBlock{width:76px}.currentBlock .tile{width:76px;height:76px}.nextBlock{width:52px}.nextBlock .tile{width:52px;height:52px}.discardArea{min-width:105px}.discardButton{min-width:105px}}
 @media(prefers-reduced-motion:reduce){.flash .tile,.burst,.comboOverlay,.celebrationOverlay,.currentBlock,.nextBlock{animation:none}.flightTile{transition:none}}
+
+.root{min-height:min(620px,74svh)}
+.full{min-height:0!important}
+@media(max-height:760px){.root:not(.full){min-height:min(560px,82svh)}}
