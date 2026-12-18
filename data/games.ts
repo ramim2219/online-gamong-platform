@@ -67,6 +67,57 @@ export const games: Game[] = [
     ],
   },
   {
+    id: "game-008",
+    slug: "parking-jam-3d",
+    title: "Parking Jam 3D",
+    description: "Untangle a crowded parking lot and guide every vehicle to an exit.",
+    longDescription: "A 3D-styled parking lot logic puzzle. Slide each vehicle only along its orientation, clear the traffic lanes, avoid barriers and cones, and guide every vehicle out of the parking area. Complete 30 campaign levels across Beginner, Intermediate and Advanced stages.",
+    type: "3d",
+    engine: "dom",
+    category: "puzzle",
+    difficulty: "easy",
+    status: "published",
+    thumbnail: "/games/parking-jam-3d/thumbnail.webp",
+    tags: ["parking", "cars", "traffic", "logic", "3d puzzle"],
+    featured: true,
+    popular: true,
+    mobileSupported: true,
+    desktopSupported: true,
+    instructions: [
+      "Each vehicle moves only along its own orientation: horizontal cars move left or right, and vertical cars move up or down.",
+      "Drag a vehicle along its lane to move it. Vehicles cannot pass through other vehicles, barriers or obstacles.",
+      "Move every vehicle completely out through an available edge exit to clear the parking lot.",
+      "Plan the order carefully; clearing one lane does not complete the level.",
+      "Use Undo to reverse the previous move, Hint to identify a vehicle to consider, and Restart to replay the level.",
+      "Complete all 30 campaign levels. Difficulty increases through more vehicles, obstacles, tighter layouts and move limits.",
+      "Earn up to three stars based on the number of moves and collect coins for completed levels."
+    ],
+    controls: [
+      { input: "Drag", action: "Move a vehicle along its horizontal or vertical lane" },
+      { input: "Undo", action: "Reverse the previous vehicle move" },
+      { input: "Hint", action: "Highlight a vehicle to consider moving" },
+      { input: "Pause", action: "Pause the current level" },
+      { input: "Restart", action: "Restart the current level" },
+      { input: "Home", action: "Return to the game menu" }
+    ],
+    features: [
+      "30 campaign levels across three difficulty stages",
+      "3D-styled cars, parking lot and transparent high-resolution assets",
+      "Traffic cones, road barriers, concrete barriers and hazard tiles",
+      "Move limits and three-star level ratings",
+      "Coin rewards, level unlocks and local progress saving",
+      "Undo, hint, restart, pause and level selection",
+      "Responsive mouse and touch drag controls"
+    ],
+    tips: [
+      "Look for vehicles that can leave the board immediately before moving the target car.",
+      "Move long vehicles first only when they open a useful lane.",
+      "Avoid trapping a vehicle against a barrier or another car.",
+      "Use Undo if a move blocks the only exit route for another vehicle.",
+      "Keep an eye on the move limit to earn a higher star rating."
+    ],
+  },
+  {
     id: "game-001",
     slug: "snake",
     title: "Snake Game",

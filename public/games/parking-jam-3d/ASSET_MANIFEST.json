@@ -1,0 +1,398 @@
+[
+  {
+    "file": "cars/top_view/car_red_top.png",
+    "category": "car_top",
+    "resolution": [
+      338,
+      532
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "cars/top_view/car_yellow_top.png",
+    "category": "car_top",
+    "resolution": [
+      342,
+      548
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "cars/top_view/car_blue_top.png",
+    "category": "car_top",
+    "resolution": [
+      354,
+      530
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "cars/top_view/car_green_top.png",
+    "category": "car_top",
+    "resolution": [
+      336,
+      520
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "cars/top_view/car_purple_top.png",
+    "category": "car_top",
+    "resolution": [
+      364,
+      550
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "cars/top_view/car_cyan_top.png",
+    "category": "car_top",
+    "resolution": [
+      360,
+      544
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "cars/top_view/car_orange_top.png",
+    "category": "car_top",
+    "resolution": [
+      370,
+      550
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "cars/top_view/car_white_top.png",
+    "category": "car_top",
+    "resolution": [
+      338,
+      550
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "cars/side_view/car_red_side.png",
+    "category": "car_side",
+    "resolution": [
+      690,
+      320
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "cars/side_view/car_yellow_side.png",
+    "category": "car_side",
+    "resolution": [
+      702,
+      318
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "cars/side_view/car_blue_side.png",
+    "category": "car_side",
+    "resolution": [
+      692,
+      320
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "cars/side_view/car_green_side.png",
+    "category": "car_side",
+    "resolution": [
+      714,
+      320
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/buttons/button_play.png",
+    "category": "button",
+    "resolution": [
+      550,
+      230
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/buttons/button_levels.png",
+    "category": "button",
+    "resolution": [
+      550,
+      230
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/buttons/button_settings.png",
+    "category": "button",
+    "resolution": [
+      540,
+      230
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/buttons/button_next.png",
+    "category": "button",
+    "resolution": [
+      450,
+      230
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/buttons/button_home.png",
+    "category": "button",
+    "resolution": [
+      510,
+      230
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/buttons/button_retry.png",
+    "category": "button",
+    "resolution": [
+      494,
+      230
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_star_empty.png",
+    "category": "icon",
+    "resolution": [
+      188,
+      240
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_star_gold_1.png",
+    "category": "icon",
+    "resolution": [
+      190,
+      240
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_star_gold_2.png",
+    "category": "icon",
+    "resolution": [
+      190,
+      230
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_star_gold_3.png",
+    "category": "icon",
+    "resolution": [
+      180,
+      240
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_coin.png",
+    "category": "icon",
+    "resolution": [
+      260,
+      260
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_pause.png",
+    "category": "icon",
+    "resolution": [
+      220,
+      216
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_sound_off.png",
+    "category": "icon",
+    "resolution": [
+      220,
+      220
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_music.png",
+    "category": "icon",
+    "resolution": [
+      220,
+      218
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_settings.png",
+    "category": "icon",
+    "resolution": [
+      220,
+      220
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_home.png",
+    "category": "icon",
+    "resolution": [
+      220,
+      220
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_back.png",
+    "category": "icon",
+    "resolution": [
+      220,
+      220
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_add.png",
+    "category": "icon",
+    "resolution": [
+      220,
+      220
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_remove.png",
+    "category": "icon",
+    "resolution": [
+      220,
+      220
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_lock.png",
+    "category": "icon",
+    "resolution": [
+      220,
+      216
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "ui/icons/icon_confirm.png",
+    "category": "icon",
+    "resolution": [
+      240,
+      220
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "environment/obstacles/parking_sign.png",
+    "category": "obstacle",
+    "resolution": [
+      244,
+      360
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "environment/obstacles/traffic_cone.png",
+    "category": "obstacle",
+    "resolution": [
+      380,
+      380
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "environment/obstacles/barrier_gate.png",
+    "category": "obstacle",
+    "resolution": [
+      500,
+      380
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "environment/obstacles/concrete_barrier.png",
+    "category": "obstacle",
+    "resolution": [
+      480,
+      380
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "environment/obstacles/striped_barrier.png",
+    "category": "obstacle",
+    "resolution": [
+      500,
+      380
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "environment/obstacles/hazard_tile.png",
+    "category": "obstacle",
+    "resolution": [
+      472,
+      350
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "environment/road_tiles/road_straight.png",
+    "category": "road_tile",
+    "resolution": [
+      460,
+      380
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "environment/road_tiles/road_curve.png",
+    "category": "road_tile",
+    "resolution": [
+      450,
+      368
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "environment/road_tiles/road_t_junction.png",
+    "category": "road_tile",
+    "resolution": [
+      454,
+      368
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "environment/road_tiles/road_crossroad.png",
+    "category": "road_tile",
+    "resolution": [
+      452,
+      372
+    ],
+    "transparent_background": true
+  },
+  {
+    "file": "environment/road_tiles/road_plain.png",
+    "category": "road_tile",
+    "resolution": [
+      458,
+      364
+    ],
+    "transparent_background": true
+  }
+]

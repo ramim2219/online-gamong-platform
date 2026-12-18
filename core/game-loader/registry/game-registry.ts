@@ -31,6 +31,19 @@ const registry: readonly GameRegistryEntry[] = [
       (await import("@/games/color-sort-puzzle")).createColorSortPuzzleGame,
   },
   {
+    id: "game-008",
+    slug: "parking-jam-3d",
+    engine: "dom",
+    config: {
+      aspectRatio: 4 / 3,
+      inputMode: "drag",
+      autoFullscreenOnMobile: true,
+      autoPauseOnBlur: true,
+    },
+    load: async () =>
+      (await import("@/games/parking-jam-3d")).createParkingJam3DGame,
+  },
+  {
     id: "game-004",
 
     slug: "rolling-ball-3d",
