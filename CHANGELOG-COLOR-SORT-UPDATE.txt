@@ -1,0 +1,10 @@
+COLOR SORT PUZZLE UPDATE
+=======================
+1. Added original instrumental background music (20-second WAV loop).
+2. Added LEVEL UP sticker overlay and level-up fanfare between stages.
+3. Added slow animated liquid stream between source and destination tubes.
+4. Removed horizontal borders between liquid layers.
+5. Increased liquid color saturation and contrast for better readability.
+
+Main code: games/color-sort-puzzle/ColorSortPuzzleGame.ts
+Styles: app/globals.css

@@ -1,0 +1,22 @@
+COLOR SORT PUZZLE — LIQUID CLARITY + POURING TUBE DEPTH UPDATE
+
+এই আপডেটে দুটি বিষয় ঠিক করা হয়েছে:
+
+1) Glass-এর ভেতরের রং স্পষ্ট:
+- Tube glass sprite-এর ভিতরের body অংশের opacity/alpha কমানো হয়েছে।
+- Rim, side highlights ও bottom glass outline আগের মতো উজ্জ্বল রাখা হয়েছে।
+- Liquid saturation, contrast ও brightness সামান্য বাড়ানো হয়েছে।
+- ফলে glass-এর reflection-এর কারণে রং আর অতিরিক্ত ফিকে দেখাবে না।
+
+2) Pour করার সময় source glass সামনে আসবে:
+- যে tube থেকে liquid ঢালা হবে সেটি অন্য tube-এর সামনে z-layer-এ উঠে আসবে।
+- Tube সামান্য বড় হবে এবং উপরের দিকে উঠবে।
+- Destination tube-এর অবস্থান অনুযায়ী source tube ডানে বা বামে tilt করবে।
+- Pour শেষ হলে render-এর মাধ্যমে tube স্বাভাবিক অবস্থানে ফিরে যাবে।
+
+Changed files:
+- app/globals.css
+- games/color-sort-puzzle/ColorSortPuzzleGame.ts
+- public/games/color-sort-puzzle/images/assets/tube-empty.png
+
+আগের game logic, unlimited levels, sound, background music, level-up animation এবং curved liquid stream অক্ষত রাখা হয়েছে.

@@ -1,0 +1,17 @@
+COLOR SORT PUZZLE — LIQUID OUTSIDE GLASS FIX
+
+ব্যবহারকারীর screenshot-এ দেখা গেছে liquid tube-এর glass outline-এর নিচে বের হয়ে যাচ্ছে।
+
+Root fix:
+- Liquid-এর জন্য আলাদা `.csp-liquid-clip` wrapper যোগ করা হয়েছে।
+- Wrapper-টি tube button-এর relative position থেকে নির্দিষ্ট top/left/right/bottom দিয়ে বসানো হয়েছে।
+- Wrapper-এ `overflow: hidden`, rounded lower corners, `clip-path` এবং `contain: paint` দেওয়া হয়েছে।
+- পুরোনো `.csp-liquid-area`-কে wrapper-এর 100% width/height-এর মধ্যে reset করা হয়েছে।
+- Liquid segment-গুলোর flex sizing নির্দিষ্ট করা হয়েছে, যাতে flex shrink বা অন্য CSS rule-এর কারণে segment wrapper ছাড়িয়ে না যায়।
+- Glass outline image wrapper-এর ওপরে রাখা হয়েছে, তাই glass rim পরিষ্কার থাকবে।
+- Pouring stream animation wrapper-এর বাইরে আলাদা overlay-তেই থাকবে; তাই water stream animation বন্ধ হবে না।
+
+Verification:
+- TypeScript transpile syntax check successful.
+- ZIP integrity check successful.
+- Full browser/device visual test এই partial source package-এ করা হয়নি।

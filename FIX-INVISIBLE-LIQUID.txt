@@ -1,0 +1,1 @@
+Removed CSS auto dimensions overriding SVG liquid geometry. Full project build not run.

@@ -1,0 +1,14 @@
+FIX: POURING BOTTLE VANISH + FULLSCREEN BUTTON OVERLAP
+
+1. Pouring source tube is no longer hidden. Its glass outline remains at the
+   original grid position while its liquid is temporarily faded.
+2. The travelling bottle clone and liquid SVG are explicitly forced visible,
+   opaque, and above the board in a dedicated overlay layer.
+3. The original liquid is restored by the normal board re-render; early abort
+   also restores its visibility.
+4. In fullscreen, the player HUD is moved below the game's own home/coin row,
+   with smaller controls in compact landscape screens.
+
+Updated:
+- games/color-sort-puzzle/ColorSortPuzzleGame.ts
+- app/globals.css

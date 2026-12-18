@@ -1,0 +1,30 @@
+COLOR SORT PUZZLE — COMPLETE 3D VISUAL UPDATE
+
+এই ZIP-এ গেমের visual identity-কে তোমার দেওয়া reference image-এর মতো
+Purple Neon Fantasy / glossy 3D style-এ আপডেট করা হয়েছে।
+
+যা পরিবর্তন হয়েছে:
+1. Menu ও Gameplay-এর জন্য নতুন একই theme-এর vertical 3D fantasy-cave background।
+2. নতুন 3D-style landscape thumbnail।
+3. Glass tube sprite-এর ওপর আরও depth, shadow ও highlight; liquid layer-এ glossy 3D shading।
+4. Header, Level/Score/Best/Moves panel, status pill এবং controls-এ purple 3D visual theme।
+5. Button artwork-এ purple neon color treatment।
+6. নতুন 3D UI reference collage asset যুক্ত।
+7. How to Play illustration এবং Rules PDF/Markdown নতুন visual identity অনুযায়ী আপডেট।
+8. Existing unlimited level progression, game logic, curved liquid-pour animation,
+   music, SFX এবং level-up transition অক্ষত রাখা হয়েছে।
+
+গুরুত্বপূর্ণ ফাইল:
+- app/globals.css — complete 3D theme overrides
+- games/color-sort-puzzle/ColorSortPuzzleGame.ts — button style class update
+- public/games/color-sort-puzzle/images/backgrounds/gameplay-background.webp
+- public/games/color-sort-puzzle/images/backgrounds/menu-background.webp
+- public/games/color-sort-puzzle/thumbnail.webp
+- public/games/color-sort-puzzle/docs/Color_Sort_Puzzle_Rules.pdf
+
+Integration:
+ZIP extract করে project root-এর matching folder-এ files replace/merge করবে।
+এই ZIP source files/assets bundle; standalone Next.js project নয়।
+
+Verification:
+ZIP integrity checked. Full browser/device visual QA এবং production build target project-এ run করতে হবে।

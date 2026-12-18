@@ -1,0 +1,24 @@
+COLOR SORT PUZZLE — MINIMALIST CHALKBOARD UPDATE
+
+- Replaced the 3D purple fantasy theme with a dark doodle-pattern background.
+- Rebuilt the HUD: compact controls, centered level, coin counter, undo/restart.
+- Replaced the hazy glass sprite with a thin white outline SVG and transparent center.
+- Changed liquid layers to clean, vivid, flat colors.
+- Updated the source tube tilt during pouring to a more visible angle.
+- Replaced the old level-up sticker graphic with a simple chalk-style checkmark.
+- Added new original soft/tactile sound effects for the core puzzle actions.
+- Updated the thumbnail, help illustration and rules PDF.
+- Preserved unlimited progressive levels, hint, undo, restart, pause, music and core sorting rules.
+
+FOLLOW-UP BUG FIX
+- Corrected the inner liquid viewport to match the tube SVG bounds.
+- Added rounded clipping so liquid cannot escape the glass body.
+- Re-enabled animated moving water stream and highlight.
+- Moved the source tube rotation pivot to the opening.
+- Aligned the pour stream start/end positions and added receiving ripple.
+
+FINAL TOP-OVERFLOW FIX
+- Replaced nested HTML liquid spans and percentage clipping with SVG liquid rectangles.
+- Added a userSpaceOnUse SVG clipPath matching the actual inner chamber path in the glass sprite.
+- Rendered the glass outline above the liquid layer.
+- Preserved the source tilt, animated pour stream and receiving ripple.

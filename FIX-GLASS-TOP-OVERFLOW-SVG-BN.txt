@@ -1,0 +1,22 @@
+COLOR SORT PUZZLE — FINAL TOP OVERFLOW FIX
+
+নতুন Screenshot-এ দেখা গেছে ৩টি liquid layer-এর top layer Glass-এর rim-এর উপরে দেখা যাচ্ছে।
+
+এবার percentage-based HTML span clipping সম্পূর্ণ বাদ দেওয়া হয়েছে।
+
+নতুন পদ্ধতি:
+1. Liquid layer এখন সরাসরি SVG rect হিসেবে render হয়।
+2. SVG-এর viewBox `207 × 365`, যা tube-outline.svg-এর সঙ্গে একই।
+3. SVG clipPath Glass-এর ভিতরের chamber-এর shape অনুসরণ করে:
+   - ভিতরের top: y=57
+   - ভিতরের bottom: y=318
+   - ভিতরের left/right: x=43..164
+   - bottom rounded glass contour-ও clip path-এ রাখা হয়েছে।
+4. প্রতিটি liquid segment ৪টি capacity slot অনুযায়ী bottom-to-top বসে।
+5. Glass outline SVG liquid-এর ওপর render হয়, তাই rim liquid-এর উপরে থাকবে।
+6. Source tilt, pouring stream এবং receiving animation-এর আলাদা overlay অপরিবর্তিত রাখা হয়েছে।
+
+Verification:
+- TypeScript transpile/syntax check successful.
+- ZIP integrity check successful.
+- Full browser visual test করা হয়নি; complete application runtime এখানে নেই।

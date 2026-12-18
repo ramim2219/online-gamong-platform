@@ -1,0 +1,19 @@
+COLOR SORT PUZZLE — OVERFLOW & POUR ANIMATION FIX
+
+সমস্যা ১: Glass-এর বাইরে liquid চলে যাওয়া
+- Liquid container-এর inset SVG glass-এর visible inner chamber অনুযায়ী align করা হয়েছে।
+- Left/right inset 20.5%, top 16%, bottom 13% করা হয়েছে।
+- Bottom rounded clipping এবং clip-path যোগ করা হয়েছে।
+- Liquid layer-এর flex shrink বন্ধ করা হয়েছে, যাতে ৪টি layer সঠিক জায়গায় থাকে।
+
+সমস্যা ২: Pour animation না হওয়া
+- CSS override-এ বন্ধ হয়ে যাওয়া stream animation পুনরায় চালু করা হয়েছে।
+- Water stream-এর dash movement, highlight এবং droplets animation রাখা হয়েছে।
+- Source tube এখন mouth-এর কাছাকাছি pivot point থেকে tilt করে।
+- Stream source coordinate tube mouth-এর center-এ align করা হয়েছে।
+- Destination tube-এ receiving ripple animation যোগ করা হয়েছে।
+
+পরীক্ষা:
+- TypeScript transpile/syntax check সফল।
+- ZIP integrity check করা হয়েছে।
+- Full Next.js production build / browser device test এই partial project ZIP-এ করা যায়নি।

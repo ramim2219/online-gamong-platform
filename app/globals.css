@@ -768,3 +768,1662 @@ body {
     padding: 0 !important;
   }
 }
+
+
+
+/* ==========================================
+   COLOR SORT PUZZLE
+========================================== */
+
+.color-sort-game {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  color: #59336f;
+  background-color: #f5d7ff;
+  background-image: url("/games/color-sort-puzzle/images/backgrounds/gameplay-background.webp");
+  background-position: center;
+  background-size: cover;
+  font-family: inherit;
+  isolation: isolate;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.csp-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: clamp(8px, 1.7vw, 16px);
+}
+
+.csp-brand {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  line-height: .9;
+  filter: drop-shadow(0 2px 2px #fff9);
+}
+
+.csp-brand__title {
+  color: #f044a4;
+  font-size: clamp(15px, 2.6vw, 24px);
+  font-weight: 1000;
+  letter-spacing: .04em;
+  text-shadow: 1px 2px 0 #fff, 0 3px 0 #8c4ac4;
+}
+
+.csp-brand__subtitle {
+  margin-top: 4px;
+  color: #7954c8;
+  font-size: clamp(9px, 1.4vw, 13px);
+  font-weight: 1000;
+  letter-spacing: .28em;
+  text-align: center;
+}
+
+.csp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(42px, 1fr));
+  gap: clamp(3px, .8vw, 8px);
+  min-width: 0;
+}
+
+.csp-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 7px;
+  border: 1px solid #ffffffc9;
+  border-radius: 10px;
+  background: #ffffffa8;
+  box-shadow: 0 2px 7px #8657a222;
+  backdrop-filter: blur(5px);
+}
+
+.csp-stat__label {
+  color: #8d65aa;
+  font-size: clamp(7px, 1vw, 9px);
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.csp-stat__value {
+  overflow: hidden;
+  max-width: 100%;
+  color: #6b3e9b;
+  font-size: clamp(12px, 2vw, 17px);
+  font-weight: 1000;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+
+.csp-board-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1vh, 12px);
+  padding: 2px clamp(8px, 2vw, 18px);
+}
+
+.csp-instruction {
+  max-width: 90%;
+  margin: 0;
+  color: #80579d;
+  font-size: clamp(10px, 1.5vw, 13px);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.csp-tube-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
+  justify-items: center;
+  gap: clamp(4px, 1.2vw, 13px) clamp(7px, 2vw, 20px);
+  width: min(100%, 620px);
+  min-width: 0;
+  max-height: 100%;
+  padding: 4px;
+}
+
+.color-sort-game[data-tubes="7"] .csp-tube-grid,
+.color-sort-game[data-tubes="8"] .csp-tube-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.color-sort-game[data-tubes="9"] .csp-tube-grid,
+.color-sort-game[data-tubes="10"] .csp-tube-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.csp-tube {
+  position: relative;
+  display: block;
+  width: min(100%, 82px);
+  min-width: 0;
+  aspect-ratio: 207 / 365;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(0);
+  transition: transform 180ms ease, filter 180ms ease;
+  touch-action: manipulation;
+}
+
+.csp-tube:hover {
+  filter: brightness(1.045);
+}
+
+.csp-tube.is-selected {
+  z-index: 2;
+  transform: translateY(-9px);
+  filter: drop-shadow(0 5px 8px #8b5cf677);
+}
+
+.csp-tube.is-hinted {
+  animation: csp-hint-pulse .65s ease-in-out 2;
+}
+
+.csp-tube.is-pouring {
+  transform: rotate(-11deg) translateY(-5px);
+  transform-origin: 50% 12%;
+}
+
+.csp-tube.is-receiving {
+  animation: csp-receive .28s ease-in-out;
+}
+
+.csp-liquid-area {
+  position: absolute;
+  z-index: 1;
+  inset: 27% 18% 17%;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  border-radius: 10px 10px 22px 22px;
+  pointer-events: none;
+}
+
+.csp-liquid {
+  position: relative;
+  display: block;
+  flex: 0 0 25%;
+  width: 100%;
+  border: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--csp-liquid-color) 90%, white) 0%,
+    var(--csp-liquid-color) 48%,
+    color-mix(in srgb, var(--csp-liquid-color) 84%, black) 100%
+  );
+  opacity: 1;
+  filter: saturate(1.3) contrast(1.06);
+  box-shadow: inset 0 2px 4px #ffffff45, inset 0 -2px 4px #17203322;
+}
+
+.csp-liquid::after {
+  position: absolute;
+  top: 22%;
+  right: 15%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffffffd9;
+  box-shadow: 0 0 5px #ffffff88;
+  content: "";
+}
+
+.csp-tube-glass {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px #7c57b322);
+}
+
+.csp-tube-number {
+  position: absolute;
+  right: 0;
+  bottom: -13px;
+  left: 0;
+  color: #80579d;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.csp-status {
+  flex: 0 0 auto;
+  align-self: center;
+  max-width: calc(100% - 18px);
+  margin: 3px 8px;
+  padding: 5px 12px;
+  border: 1px solid #ffffffb8;
+  border-radius: 999px;
+  background: #ffffffa8;
+  color: #77509a;
+  font-size: clamp(10px, 1.4vw, 12px);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.csp-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.3vw, 12px);
+  width: 100%;
+  padding: 5px clamp(5px, 1.5vw, 14px) max(7px, env(safe-area-inset-bottom));
+}
+
+.csp-image-button {
+  display: block;
+  flex: 0 1 92px;
+  width: clamp(48px, 13vw, 92px);
+  min-width: 0;
+  aspect-ratio: 2.4 / 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 150ms ease, opacity 150ms ease;
+  touch-action: manipulation;
+}
+
+.csp-image-button:hover {
+  transform: translateY(-2px);
+}
+
+.csp-image-button:active {
+  transform: scale(.94);
+}
+
+.csp-image-button:disabled {
+  cursor: not-allowed;
+  opacity: .42;
+  filter: grayscale(.5);
+}
+
+.csp-image-button__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.csp-image-button.is-muted {
+  opacity: .55;
+  filter: grayscale(.5);
+}
+
+.csp-pour-effect {
+  position: absolute;
+  z-index: 14;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.csp-pour-effect__svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.csp-pour-effect__glow {
+  opacity: .5;
+  filter: blur(5px);
+  stroke-dasharray: 18 9;
+  animation: csp-water-flow 420ms linear infinite;
+}
+
+.csp-pour-effect__body {
+  opacity: .98;
+  stroke-dasharray: 12 5;
+  animation: csp-water-flow 300ms linear infinite;
+  filter: drop-shadow(0 1px 2px rgba(20, 30, 60, .2));
+}
+
+.csp-pour-effect__shine {
+  opacity: .75;
+  stroke-dasharray: 8 12;
+  animation: csp-water-flow 260ms linear infinite;
+}
+
+.csp-tube.is-pouring {
+  z-index: 4;
+  transform: rotate(-13deg) translateY(-7px);
+  transform-origin: 50% 10%;
+  transition: transform 420ms cubic-bezier(.2,.75,.25,1);
+}
+
+.csp-tube.is-receiving {
+  animation: csp-receive 760ms ease-in-out;
+}
+
+.csp-tube.is-receiving .csp-liquid-area {
+  animation: csp-water-ripple 760ms ease-out;
+}
+
+.csp-level-transition {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 22px;
+  background: #24113ac9;
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: blur(7px);
+  transition: opacity 240ms ease;
+}
+
+.csp-level-transition.is-visible {
+  opacity: 1;
+}
+
+.csp-level-transition__sticker {
+  display: block;
+  width: min(88%, 430px);
+  max-height: 62%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 12px 22px #ffcf5d66);
+  animation: csp-level-sticker-pop 680ms cubic-bezier(.16,1.2,.3,1) both;
+}
+
+.csp-level-transition__title {
+  color: #fff;
+  font-size: clamp(17px, 3.4vw, 29px);
+  font-weight: 1000;
+  letter-spacing: .08em;
+  text-align: center;
+  text-shadow: 0 3px 0 #7c2ba5, 0 0 16px #e879f9;
+}
+
+.csp-level-transition__subtitle {
+  color: #ffe78a;
+  font-size: clamp(11px, 2.2vw, 16px);
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-align: center;
+  text-shadow: 0 2px 5px #24113a;
+}
+
+@keyframes csp-water-flow {
+  to { stroke-dashoffset: -46; }
+}
+
+@keyframes csp-water-ripple {
+  0%, 100% { filter: brightness(1); }
+  25% { filter: brightness(1.22); }
+  55% { filter: brightness(1.08); }
+}
+
+@keyframes csp-liquid-slosh {
+  0%, 100% { transform: translateX(0) skewX(0); }
+  28% { transform: translateX(2px) skewX(-3deg); }
+  62% { transform: translateX(-1px) skewX(2deg); }
+}
+
+@keyframes csp-level-sticker-pop {
+  0% { transform: translateY(22px) scale(.62) rotate(-5deg); opacity: 0; }
+  65% { transform: translateY(-5px) scale(1.05) rotate(2deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+}
+
+@keyframes csp-hint-pulse {
+  0%, 100% { filter: drop-shadow(0 0 0 #ffcf45); }
+  50% { filter: drop-shadow(0 0 12px #ffcf45); }
+}
+
+@keyframes csp-receive {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+@media (max-width: 640px) {
+  .csp-topbar {
+    align-items: flex-start;
+    padding: 7px 7px 3px;
+  }
+
+  .csp-stats {
+    grid-template-columns: repeat(4, minmax(35px, 1fr));
+    gap: 3px;
+  }
+
+  .csp-stat {
+    padding: 4px 3px;
+    border-radius: 8px;
+  }
+
+  .csp-tube {
+    width: min(100%, 70px);
+  }
+
+  .csp-toolbar {
+    gap: 3px;
+    padding-inline: 4px;
+  }
+
+  .csp-image-button {
+    flex-basis: 0;
+    width: 0;
+    flex-grow: 1;
+    max-width: 76px;
+  }
+}
+
+@media (max-width: 380px) {
+  .csp-brand__title {
+    font-size: 13px;
+  }
+
+  .csp-brand__subtitle {
+    font-size: 8px;
+  }
+
+  .csp-stat__label {
+    font-size: 6px;
+  }
+
+  .csp-stat__value {
+    font-size: 11px;
+  }
+
+  .csp-tube {
+    width: min(100%, 62px);
+  }
+
+  .csp-tube-grid {
+    gap: 4px 5px;
+  }
+
+  .csp-image-button {
+    max-width: 64px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .csp-topbar {
+    padding: 4px 8px 0;
+  }
+
+  .csp-board-wrap {
+    gap: 2px;
+  }
+
+  .csp-tube {
+    width: min(100%, 58px);
+  }
+
+  .csp-toolbar {
+    padding-block: 2px;
+  }
+
+  .csp-image-button {
+    max-width: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .csp-tube,
+  .csp-image-button {
+    transition: none;
+  }
+
+  .csp-tube.is-hinted,
+  .csp-tube.is-receiving {
+    animation: none;
+  }
+}
+
+
+/* ==========================================================
+   COLOR SORT PUZZLE — 3D NEON FANTASY THEME
+   Unified purple crystal cave, glass tubes and candy liquids
+========================================================== */
+.color-sort-game {
+  color: #fff7ff;
+  background-color: #17054f;
+  background-image:
+    linear-gradient(180deg, rgba(16, 4, 67, .08), rgba(21, 4, 69, .14)),
+    url("/games/color-sort-puzzle/images/backgrounds/gameplay-background.webp");
+  background-position: center;
+  background-size: cover;
+  font-family: inherit;
+  text-shadow: 0 1px 2px rgba(20, 4, 60, .5);
+}
+
+.color-sort-game::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(103, 40, 220, .08), transparent 58%),
+    linear-gradient(180deg, rgba(15, 4, 63, .12), rgba(16, 4, 65, .34));
+  content: "";
+  pointer-events: none;
+}
+
+.color-sort-game > * {
+  position: relative;
+  z-index: 1;
+}
+
+.csp-topbar {
+  padding: clamp(9px, 1.8vw, 17px);
+}
+
+.csp-brand {
+  filter: drop-shadow(0 4px 4px rgba(7, 0, 35, .65));
+}
+
+.csp-brand__title {
+  color: #ffdb38;
+  font-size: clamp(17px, 2.8vw, 27px);
+  letter-spacing: .025em;
+  text-shadow:
+    0 2px 0 #b54a00,
+    0 4px 0 #6e1ca8,
+    0 7px 12px rgba(0, 0, 0, .55),
+    0 0 16px rgba(255, 65, 198, .55);
+}
+
+.csp-brand__subtitle {
+  color: #fff;
+  letter-spacing: .18em;
+  text-shadow: 0 2px 5px #25005f;
+}
+
+.csp-stats {
+  gap: clamp(4px, .9vw, 9px);
+}
+
+.csp-stat {
+  border: 1px solid rgba(240, 211, 255, .82);
+  border-radius: 13px;
+  background: linear-gradient(155deg, rgba(112, 55, 205, .92), rgba(39, 12, 105, .94));
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, .42),
+    inset 0 -4px 0 rgba(22, 4, 76, .62),
+    0 4px 0 #26075d,
+    0 7px 14px rgba(0, 0, 0, .35),
+    0 0 12px rgba(178, 90, 255, .25);
+  backdrop-filter: blur(7px);
+}
+
+.csp-stat__label {
+  color: #e9ceff;
+  text-shadow: 0 1px 2px #26005e;
+}
+
+.csp-stat__value {
+  color: #fff;
+  text-shadow: 0 2px 0 #54218b, 0 0 8px rgba(255,255,255,.32);
+}
+
+.csp-instruction {
+  color: #f4e7ff;
+  text-shadow: 0 2px 5px #1d0755, 0 0 8px rgba(191, 125, 255, .5);
+}
+
+.csp-tube {
+  filter: drop-shadow(0 7px 7px rgba(3, 0, 35, .48));
+  transition: transform 220ms cubic-bezier(.2,.8,.2,1), filter 220ms ease;
+}
+
+.csp-tube:hover {
+  filter: brightness(1.08) drop-shadow(0 8px 10px rgba(4, 0, 35, .55));
+}
+
+.csp-tube.is-selected {
+  filter:
+    drop-shadow(0 0 7px rgba(255, 226, 83, .95))
+    drop-shadow(0 7px 8px rgba(0, 0, 0, .5));
+}
+
+.csp-liquid-area {
+  inset: 27.5% 18.5% 17.5%;
+  border-radius: 9px 9px 21px 21px;
+  background: rgba(255,255,255,.035);
+  box-shadow:
+    inset 4px 0 7px rgba(255,255,255,.16),
+    inset -4px 0 8px rgba(10,0,48,.16);
+}
+
+.csp-liquid {
+  border: 0;
+  opacity: 1;
+  filter: saturate(1.55) contrast(1.12);
+  box-shadow:
+    inset 0 3px 5px rgba(255,255,255,.42),
+    inset 0 -5px 7px rgba(13, 0, 40, .25),
+    inset 3px 0 5px rgba(255,255,255,.16);
+}
+
+.csp-liquid::before {
+  position: absolute;
+  top: 0;
+  left: 7%;
+  width: 28%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255,255,255,.28), rgba(255,255,255,0));
+  content: "";
+  pointer-events: none;
+}
+
+.csp-liquid::after {
+  top: 13%;
+  right: 13%;
+  width: 7px;
+  height: 7px;
+  background: rgba(255,255,255,.82);
+  box-shadow: 0 0 7px rgba(255,255,255,.8);
+}
+
+.csp-tube-glass {
+  filter:
+    drop-shadow(0 2px 2px rgba(255,255,255,.22))
+    drop-shadow(0 6px 6px rgba(10,0,50,.45));
+}
+
+.csp-tube-number {
+  color: #f5e8ff;
+  text-shadow: 0 2px 3px #21004f;
+}
+
+.csp-status {
+  border: 1px solid rgba(245, 220, 255, .8);
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(126, 64, 216, .95), rgba(45, 12, 112, .95));
+  color: #fff;
+  box-shadow:
+    inset 0 2px 2px rgba(255,255,255,.3),
+    0 4px 0 rgba(20, 3, 65, .72),
+    0 6px 12px rgba(0,0,0,.35);
+  text-shadow: 0 1px 2px #25004f;
+}
+
+.csp-toolbar {
+  padding-top: 8px;
+}
+
+.csp-image-button {
+  border-radius: 999px;
+  filter: drop-shadow(0 4px 5px rgba(10, 0, 45, .48));
+}
+
+.csp-image-button__image {
+  filter: drop-shadow(0 1px 1px rgba(255,255,255,.28));
+}
+
+.csp-image-button:active {
+  filter: brightness(1.14) drop-shadow(0 2px 3px rgba(10,0,45,.5));
+}
+
+.csp-image-button--hint .csp-image-button__image,
+.csp-image-button--undo .csp-image-button__image,
+.csp-image-button--pause .csp-image-button__image,
+.csp-image-button--sound .csp-image-button__image,
+.csp-image-button--restart .csp-image-button__image,
+.csp-image-button--home .csp-image-button__image {
+  filter: hue-rotate(215deg) saturate(1.18) drop-shadow(0 1px 1px rgba(255,255,255,.35));
+}
+
+.csp-pour-effect__glow {
+  opacity: .7;
+  filter: blur(6px);
+}
+
+.csp-pour-effect__body {
+  filter: drop-shadow(0 0 4px rgba(255,255,255,.42));
+}
+
+.csp-level-transition {
+  background:
+    radial-gradient(ellipse at center, rgba(105, 37, 195, .58), rgba(17, 3, 60, .94)),
+    url("/games/color-sort-puzzle/images/backgrounds/gameplay-background.webp") center / cover;
+}
+
+.csp-level-transition__title {
+  color: #ffe65e;
+  text-shadow:
+    0 3px 0 #9c3d08,
+    0 5px 0 #5a138f,
+    0 0 20px #ff8be8;
+}
+
+.csp-level-transition__subtitle {
+  color: #fff;
+  text-shadow: 0 2px 4px #25005f;
+}
+
+@media (max-width: 520px) {
+  .csp-stat {
+    padding: 4px 5px;
+    border-radius: 10px;
+  }
+
+  .csp-image-button {
+    filter: drop-shadow(0 3px 4px rgba(10, 0, 45, .45));
+  }
+
+  .csp-liquid::after {
+    width: 5px;
+    height: 5px;
+  }
+}
+
+
+/* Liquid readability: keep the glass highlights, but let the liquid colors
+   remain vivid and unobstructed through the front of the tube. */
+.color-sort-game .csp-liquid-area {
+  background: rgba(8, 5, 45, .10);
+  box-shadow:
+    inset 2px 0 3px rgba(255,255,255,.07),
+    inset -2px 0 3px rgba(12, 0, 48, .08);
+}
+
+.color-sort-game .csp-liquid {
+  opacity: 1;
+  filter: saturate(1.72) contrast(1.16) brightness(1.06);
+  box-shadow:
+    inset 0 3px 5px rgba(255,255,255,.34),
+    inset 0 -5px 7px rgba(13,0,40,.19),
+    inset 3px 0 5px rgba(255,255,255,.12);
+}
+
+.color-sort-game .csp-tube-glass {
+  opacity: .94;
+  filter:
+    drop-shadow(0 1px 1px rgba(255,255,255,.18))
+    drop-shadow(0 5px 5px rgba(10,0,50,.34));
+}
+
+/* The source tube physically comes forward above the destination tube
+   during pouring, like a bottle held in front while pouring liquid. */
+.color-sort-game .csp-tube-grid {
+  position: relative;
+  isolation: isolate;
+}
+
+.color-sort-game .csp-tube {
+  position: relative;
+  z-index: 1;
+}
+
+.color-sort-game .csp-tube.is-receiving {
+  z-index: 2;
+  transform: translateY(-2px) scale(1.015);
+}
+
+.color-sort-game .csp-tube.is-pouring {
+  z-index: 40 !important;
+  transform:
+    translateY(-12px)
+    scale(1.075)
+    rotate(var(--csp-pour-tilt, -12deg));
+  transform-origin: 50% 12%;
+  filter:
+    drop-shadow(0 0 10px rgba(255, 224, 91, .68))
+    drop-shadow(0 12px 12px rgba(4, 0, 35, .58));
+  transition:
+    transform 420ms cubic-bezier(.18,.82,.22,1),
+    filter 260ms ease;
+}
+
+.color-sort-game .csp-tube.is-pouring .csp-tube-glass {
+  filter:
+    drop-shadow(0 2px 2px rgba(255,255,255,.28))
+    drop-shadow(0 8px 9px rgba(3,0,30,.52));
+}
+
+.color-sort-game .csp-tube.is-pouring .csp-liquid {
+  filter: saturate(1.85) contrast(1.18) brightness(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .color-sort-game .csp-tube.is-pouring,
+  .color-sort-game .csp-tube.is-receiving {
+    transition-duration: 1ms;
+    animation-duration: 1ms;
+  }
+}
+
+
+/* FINAL LIQUID COLOR CLARITY — clean, saturated color like the supplied reference.
+   The tube front window is transparent; only its glass rim and side rails overlay it. */
+.color-sort-game .csp-liquid-area {
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.color-sort-game .csp-liquid {
+  opacity: 1 !important;
+  filter: none !important;
+  border: 0 !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--csp-liquid-color) 92%, white) 0%,
+    var(--csp-liquid-color) 18%,
+    var(--csp-liquid-color) 82%,
+    color-mix(in srgb, var(--csp-liquid-color) 90%, black) 100%
+  ) !important;
+  box-shadow:
+    inset 0 2px 2px rgba(255,255,255,.14),
+    inset 0 -2px 3px rgba(0,0,0,.12) !important;
+}
+
+.color-sort-game .csp-liquid::before {
+  left: 5%;
+  width: 8%;
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,.22),
+    rgba(255,255,255,.035)
+  ) !important;
+}
+
+.color-sort-game .csp-liquid::after {
+  top: 9%;
+  right: 9%;
+  width: 4px;
+  height: 4px;
+  background: rgba(255,255,255,.55) !important;
+  box-shadow: 0 0 3px rgba(255,255,255,.35) !important;
+}
+
+.color-sort-game .csp-tube-glass {
+  opacity: 1 !important;
+  filter: drop-shadow(0 4px 5px rgba(10,0,50,.30)) !important;
+}
+
+
+/* =========================================================
+   MINIMALIST CHALK / WATER SORT STYLE
+   Based on the user's screenshots: charcoal doodle field,
+   compact sky-blue controls, thin glass outlines and flat liquid.
+========================================================= */
+.color-sort-game {
+  color: #f3f5f7;
+  background: #101112 url("/games/color-sort-puzzle/images/backgrounds/doodle-background.svg") repeat;
+  background-size: 220px 220px;
+  font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+  text-shadow: none;
+}
+
+.color-sort-game::before {
+  display: none;
+}
+
+.color-sort-game > * {
+  position: relative;
+  z-index: 1;
+}
+
+.csp-topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 8px;
+  width: 100%;
+  padding: max(8px, env(safe-area-inset-top)) 10px 2px;
+}
+
+.csp-topbar__left,
+.csp-topbar__right {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.csp-topbar__right {
+  justify-content: flex-end;
+}
+
+.csp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(38px, 13vw, 48px);
+  height: clamp(34px, 10vw, 42px);
+  padding: 0;
+  border: 1px solid rgba(10, 18, 25, .55);
+  border-radius: 7px;
+  background: linear-gradient(180deg, #9bd6f2 0%, #6bb5df 100%);
+  color: #14232b;
+  font-family: Arial, sans-serif;
+  font-size: clamp(21px, 6vw, 27px);
+  font-weight: 900;
+  line-height: 1;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55),
+    0 2px 0 rgba(0,0,0,.55);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 110ms ease, filter 110ms ease;
+}
+
+.csp-icon-btn:active {
+  transform: translateY(2px) scale(.96);
+  filter: brightness(.92);
+}
+
+.csp-icon-btn:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+
+.csp-level-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  padding: 2px 5px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+
+.csp-level-card .csp-stat__label {
+  color: #f2f3f4;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  line-height: 1.1;
+}
+
+.csp-level-card .csp-stat__value {
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: 0 1px 1px #000;
+}
+
+.csp-mini-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 29px;
+  padding: 2px 10px 0;
+}
+
+.csp-coin-counter {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 76px;
+  padding: 3px 9px 3px 5px;
+  border: 1px solid #7b7b7b;
+  border-radius: 18px;
+  background: rgba(0,0,0,.42);
+  box-shadow: none;
+}
+
+.csp-coin-counter::before {
+  content: "●";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #ffda36;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff28a, #e8a900 72%);
+  color: #805400;
+  font-size: 13px;
+  text-shadow: 0 1px rgba(255,255,255,.5);
+}
+
+.csp-coin-counter .csp-stat__label {
+  display: none;
+}
+
+.csp-coin-counter .csp-stat__value {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: 0 1px #000;
+}
+
+.csp-hidden-stats {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
+
+.csp-board-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(7px, 1.6vh, 14px);
+  padding: 4px 10px;
+}
+
+.csp-instruction {
+  max-width: 94%;
+  margin: 0;
+  color: #c8cacc;
+  font-size: clamp(10px, 2.8vw, 12px);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+}
+
+.csp-tube-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
+  justify-items: center;
+  gap: clamp(15px, 4vh, 28px) clamp(12px, 4vw, 28px);
+  width: min(100%, 460px);
+  min-width: 0;
+  max-height: 100%;
+  padding: 8px 5px;
+}
+
+.color-sort-game[data-tubes="1"] .csp-tube-grid,
+.color-sort-game[data-tubes="2"] .csp-tube-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.color-sort-game[data-tubes="4"] .csp-tube-grid,
+.color-sort-game[data-tubes="5"] .csp-tube-grid,
+.color-sort-game[data-tubes="6"] .csp-tube-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.color-sort-game[data-tubes="7"] .csp-tube-grid,
+.color-sort-game[data-tubes="8"] .csp-tube-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.color-sort-game[data-tubes="9"] .csp-tube-grid,
+.color-sort-game[data-tubes="10"] .csp-tube-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* Two compact rows keep the larger 12- and 16-bottle stages readable. */
+.color-sort-game[data-tubes="11"] .csp-tube-grid,
+.color-sort-game[data-tubes="12"] .csp-tube-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: min(100%, 620px);
+  column-gap: clamp(2px, 1vw, 10px);
+  row-gap: clamp(8px, 2vh, 16px);
+}
+
+.color-sort-game[data-tubes="13"] .csp-tube-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: min(100%, 680px);
+  column-gap: clamp(1px, .7vw, 8px);
+  row-gap: clamp(8px, 2vh, 16px);
+}
+
+.color-sort-game[data-tubes="16"] .csp-tube-grid {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: min(100%, 760px);
+  column-gap: clamp(1px, .55vw, 7px);
+  row-gap: clamp(8px, 2vh, 16px);
+}
+
+.csp-tube {
+  position: relative;
+  display: block;
+  width: clamp(34px, 11.5vw, 54px);
+  min-width: 0;
+  aspect-ratio: .37;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(0);
+  transition: transform 180ms ease, filter 180ms ease;
+  touch-action: manipulation;
+  filter: none;
+}
+
+.csp-tube:hover {
+  filter: brightness(1.08);
+}
+
+.csp-tube.is-selected {
+  z-index: 4;
+  transform: translateY(-8px);
+  filter: drop-shadow(0 0 5px rgba(255,255,255,.35));
+}
+
+.csp-tube.is-hinted {
+  animation: csp-hint-pulse .65s ease-in-out 2;
+}
+
+.csp-liquid-area {
+  position: absolute;
+  z-index: 1;
+  inset: 16% 20% 11%;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  border-radius: 0 0 18px 18px;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.csp-liquid {
+  position: relative;
+  display: block;
+  flex: 0 0 25%;
+  width: 100%;
+  border: 0;
+  opacity: 1;
+  filter: none;
+  background: var(--csp-liquid-color);
+  box-shadow: none;
+}
+
+.csp-liquid::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.24);
+  content: "";
+  pointer-events: none;
+}
+
+.csp-liquid::after {
+  display: none;
+}
+
+.csp-tube-glass {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  filter: none;
+}
+
+.csp-tube-number {
+  display: none;
+}
+
+.csp-status {
+  flex: 0 0 auto;
+  align-self: center;
+  max-width: calc(100% - 18px);
+  margin: 1px 8px 3px;
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #c9cccf;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+}
+
+.csp-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 8px max(7px, env(safe-area-inset-bottom));
+}
+
+.csp-toolbar .csp-icon-btn {
+  width: 40px;
+  height: 30px;
+  font-size: 20px;
+}
+
+.csp-tube.is-pouring {
+  z-index: 40 !important;
+  transform: translateY(-5px) scale(1.06) rotate(var(--csp-pour-tilt, 35deg));
+  transform-origin: 50% 88%;
+  filter: drop-shadow(0 4px 4px rgba(0,0,0,.38));
+  transition: transform 420ms cubic-bezier(.2,.75,.25,1), filter 220ms ease;
+}
+
+.csp-tube.is-receiving {
+  z-index: 2;
+  animation: csp-receive 650ms ease-in-out;
+}
+
+.csp-pour-effect__glow {
+  opacity: .12;
+  filter: blur(2px);
+}
+
+.csp-pour-effect__body {
+  opacity: .94;
+  filter: none;
+  stroke-dasharray: none;
+  animation: none;
+}
+
+.csp-pour-effect__shine {
+  opacity: .38;
+  stroke-dasharray: none;
+  animation: none;
+}
+
+.csp-level-transition {
+  background: rgba(10, 11, 12, .96);
+}
+
+.csp-level-transition__title {
+  color: #fff;
+  text-shadow: 0 2px 0 #444;
+}
+
+.csp-level-transition__subtitle {
+  color: #d9dcdf;
+}
+
+@media (max-width: 380px) {
+  .csp-topbar { padding-inline: 10px; }
+  .csp-topbar__left, .csp-topbar__right { gap: 6px; }
+  .csp-icon-btn { width: 42px; height: 36px; }
+  .csp-tube-grid { gap: 16px 14px; }
+}
+
+@media (min-width: 700px) {
+  .csp-tube { width: clamp(48px, 6vw, 66px); }
+  .csp-tube-grid { gap: 22px 28px; }
+}
+
+
+
+.csp-level-transition {
+  position: absolute;
+  z-index: 100;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(10,11,12,.94);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.csp-level-transition.is-visible { opacity: 1; }
+
+.csp-level-transition__sticker {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border: 2px solid #f3f4f5;
+  border-radius: 50%;
+  color: #9bd6f2;
+  font-size: 42px;
+  font-weight: 900;
+}
+
+.csp-level-transition__title {
+  color: #f4f5f6;
+  font-size: clamp(20px, 5vw, 30px);
+  font-weight: 900;
+  letter-spacing: .04em;
+  text-shadow: 0 2px #000;
+}
+
+.csp-level-transition__subtitle {
+  color: #bfc4c8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+
+/* FIX 1: Keep every liquid pixel inside the inner glass silhouette.
+   The outline SVG's visible inner chamber spans x=42..165, y=58..318
+   in a 207x365 viewBox. */
+.color-sort-game .csp-liquid-area {
+  inset: 16% 20.5% 13% !important;
+  overflow: hidden !important;
+  border-radius: 0 0 50% 50% / 0 0 13% 13% !important;
+  clip-path: inset(0 round 0 0 50% 50% / 0 0 13% 13%);
+  isolation: isolate;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.color-sort-game .csp-liquid {
+  position: relative;
+  flex: 0 0 25% !important;
+  flex-shrink: 0 !important;
+  min-height: 0;
+  width: 100%;
+  border: 0 !important;
+  opacity: 1 !important;
+  filter: none !important;
+  background: var(--csp-liquid-color) !important;
+  box-shadow: none !important;
+}
+
+.color-sort-game .csp-liquid::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.28);
+}
+
+/* FIX 2: Rotate from the mouth, so the opening stays near the start
+   of the animated water stream instead of swinging away from it. */
+.color-sort-game .csp-tube.is-pouring {
+  z-index: 40 !important;
+  transform: translateY(-4px) scale(1.045) rotate(var(--csp-pour-tilt, 34deg)) !important;
+  transform-origin: 50% 14% !important;
+  transition:
+    transform 420ms cubic-bezier(.2,.75,.25,1),
+    filter 220ms ease !important;
+  filter: drop-shadow(0 4px 4px rgba(0,0,0,.38)) !important;
+}
+
+.color-sort-game .csp-pour-effect {
+  z-index: 30 !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+}
+
+.color-sort-game .csp-pour-effect__svg {
+  overflow: visible !important;
+}
+
+.color-sort-game .csp-pour-effect__glow {
+  opacity: .16 !important;
+  filter: blur(2px) !important;
+  stroke-dasharray: 14 8 !important;
+  animation: csp-water-flow 420ms linear infinite !important;
+}
+
+.color-sort-game .csp-pour-effect__body {
+  opacity: 1 !important;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.18)) !important;
+  stroke-dasharray: 10 5 !important;
+  animation: csp-water-flow 260ms linear infinite !important;
+}
+
+.color-sort-game .csp-pour-effect__shine {
+  opacity: .7 !important;
+  stroke-dasharray: 5 9 !important;
+  animation: csp-water-flow 210ms linear infinite !important;
+}
+
+.color-sort-game .csp-tube.is-receiving .csp-liquid-area {
+  animation: csp-water-ripple 520ms ease-out !important;
+}
+
+@keyframes csp-water-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -30; }
+}
+
+@keyframes csp-water-ripple {
+  0% { filter: brightness(1); transform: translateY(0); }
+  35% { filter: brightness(1.18); transform: translateY(-2px); }
+  100% { filter: brightness(1); transform: translateY(0); }
+}
+
+
+/* FINAL GLASS CONTAINMENT FIX
+   A dedicated wrapper now clips the liquid independently of the glass
+   artwork, so the colored layers cannot protrude below the tube. */
+.color-sort-game .csp-tube {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+.color-sort-game .csp-tube .csp-liquid-clip {
+  position: absolute !important;
+  top: 16% !important;
+  left: 20.5% !important;
+  right: 20.5% !important;
+  bottom: 23% !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  border-radius: 0 0 50% 50% / 0 0 18% 18% !important;
+  clip-path: inset(0 round 0 0 50% 50% / 0 0 18% 18%) !important;
+  contain: paint !important;
+  isolation: isolate !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+.color-sort-game .csp-tube .csp-liquid-area {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  border-radius: inherit !important;
+  clip-path: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.color-sort-game .csp-tube .csp-liquid {
+  flex: 0 0 25% !important;
+  flex-shrink: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  border-radius: 0 !important;
+  transform: none;
+}
+
+
+/* FINAL FIX: Liquid is rendered as SVG geometry clipped to the real
+   inner chamber of tube-outline.svg (viewBox 207 x 365). This avoids
+   percentage-position and nested-span overflow inconsistencies. */
+.color-sort-game .csp-tube .csp-liquid-svg {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+.color-sort-game .csp-tube .csp-liquid-svg-segment {
+  opacity: 1 !important;
+  filter: none !important;
+  stroke: none !important;
+  /* SVG rect width/height must come from geometry, never CSS auto. */
+}
+
+.color-sort-game .csp-tube .csp-liquid-svg-surface {
+  pointer-events: none;
+}
+
+.color-sort-game .csp-tube-glass {
+  z-index: 2 !important;
+}
+
+.color-sort-game .csp-tube.is-receiving .csp-liquid-svg {
+  animation: csp-svg-liquid-ripple 520ms ease-out;
+}
+
+@keyframes csp-svg-liquid-ripple {
+  0% { filter: brightness(1); }
+  35% { filter: brightness(1.16); }
+  100% { filter: brightness(1); }
+}
+
+/* Purple fantasy redesign: scoped to Color Sort only. */
+.color-sort-game { container-type: size; background: #28065d url('/games/color-sort-puzzle/images/backgrounds/gameplay-background.webp') center/cover no-repeat; color: white; }
+.color-sort-game .csp-topbar { padding: 10px 12px 4px; align-items: center; }
+.color-sort-game .csp-icon-btn { border: 2px solid #9cecff; border-radius: 13px; color: white; background: linear-gradient(#32dcff,#0089ed 52%,#064fc9); box-shadow: inset 0 2px 2px #ffffff90,0 4px 0 #25116e,0 0 10px #29c8ff55; text-shadow: 0 2px 2px #15449b; }
+.color-sort-game .csp-level-card { flex-direction: row; gap: 5px; white-space: nowrap; }
+.color-sort-game .csp-level-card .csp-stat__label,.color-sort-game .csp-level-card .csp-stat__value { font-size: clamp(15px,5cqw,30px); font-weight: 1000; color: white; text-shadow: 0 3px #38106c,0 0 12px #e586ff; }
+.color-sort-game .csp-mini-hud { justify-content: flex-end; }
+.color-sort-game .csp-coin-counter { background: linear-gradient(#43117c,#21043d); border: 1px solid #d379ff; box-shadow: 0 2px 8px #13032e; }
+.color-sort-game .csp-board-wrap { gap: 5px; }
+.color-sort-game .csp-tube-grid { width: min(100%,620px); gap: clamp(5px,2cqh,18px) 2px; padding: 4px 0; }
+.color-sort-game .csp-tube { width: min(100%, 92px, 19cqh); aspect-ratio: 207 / 365; filter: drop-shadow(0 5px 5px #16002c99); }
+.color-sort-game .csp-tube.is-selected { filter: drop-shadow(0 0 8px #f8c5ff); }
+.color-sort-game .csp-tube.is-pouring { transform-origin: 50% 4.4% !important; }
+.color-sort-game .csp-instruction,.color-sort-game .csp-status { color: #f3ddff; font-size: clamp(10px,2.7cqw,14px); }
+.color-sort-game .csp-level-transition { background: radial-gradient(ellipse,#8529c9f5,#210344fa); }
+.color-sort-game .csp-toolbar .csp-icon-btn { height: 36px; }
+.csp-fantasy-menu-button { border: 2px solid #ffda86; border-radius: 18px; background: linear-gradient(#ffdc50,#ff9d00 55%,#d86a00); color: white; font-weight: 900; font-size: clamp(15px,4vw,24px); text-shadow: 0 2px 2px #884000; box-shadow: inset 0 2px 2px #fff9,0 5px 0 #783000,0 0 16px #f7b13d55; }
+
+/* Reference-style bottle travel and continuous gravity stream. */
+.color-sort-game .csp-real-pour { z-index: 100 !important; }
+.color-sort-game .csp-real-pour .csp-flying-bottle { position:absolute!important; margin:0!important; transition:none!important; animation:none!important; z-index:2!important; }
+.color-sort-game .csp-real-stream { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+
+
+/* FINAL POUR VISIBILITY FIX: keep the source slot visible and force the
+   travelling bottle/stream above the board in embedded and fullscreen modes. */
+.color-sort-game .csp-real-pour {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  overflow: visible !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+  z-index: 1000 !important;
+}
+.color-sort-game .csp-real-pour .csp-flying-bottle {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: 1001 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.color-sort-game .csp-real-pour .csp-liquid-svg {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.color-sort-game .csp-real-pour .csp-real-stream {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: 1002 !important;
+}
+
+/* In fullscreen, keep the player HUD away from the game's own top-row
+   home/coin controls instead of stacking two button groups on top of each other. */
+.game-fullscreen-stage:has(.color-sort-game) > .game-fullscreen-hud {
+  top: calc(58px + env(safe-area-inset-top, 0px)) !important;
+  left: auto !important;
+  right: calc(8px + env(safe-area-inset-right, 0px)) !important;
+  z-index: 80 !important;
+  max-width: min(42vw, 220px);
+}
+.game-fullscreen-stage:has(.color-sort-game) > .game-fullscreen-hud button {
+  min-width: 36px;
+  min-height: 36px;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .game-fullscreen-stage:has(.color-sort-game) > .game-fullscreen-hud {
+    top: calc(48px + env(safe-area-inset-top, 0px)) !important;
+    right: calc(6px + env(safe-area-inset-right, 0px)) !important;
+    transform: scale(.82);
+    transform-origin: top right;
+  }
+}
+
+
+/* Level progression background themes: stages 1, 2 and 3. */
+.color-sort-game[data-theme="1"] {
+  background: #28065d url("/games/color-sort-puzzle/images/backgrounds/gameplay-background.webp") center / cover no-repeat;
+}
+.color-sort-game[data-theme="2"] {
+  background:
+    radial-gradient(ellipse at 18% 18%, rgba(255, 91, 190, .34), transparent 38%),
+    radial-gradient(ellipse at 82% 78%, rgba(44, 202, 255, .28), transparent 42%),
+    linear-gradient(145deg, #160c55 0%, #4a0c83 48%, #160b46 100%);
+}
+.color-sort-game[data-theme="3"] {
+  background:
+    radial-gradient(ellipse at 78% 18%, rgba(255, 190, 67, .30), transparent 34%),
+    radial-gradient(ellipse at 15% 78%, rgba(255, 55, 155, .28), transparent 40%),
+    linear-gradient(145deg, #071e4f 0%, #123d86 48%, #25064f 100%);
+}
+
+/* Dense late-game boards use smaller bottles without changing their aspect ratio. */
+.color-sort-game[data-tubes="11"] .csp-tube,
+.color-sort-game[data-tubes="12"] .csp-tube,
+.color-sort-game[data-tubes="13"] .csp-tube {
+  width: min(100%, 76px, 15.5cqh);
+}
+.color-sort-game[data-tubes="16"] .csp-tube {
+  width: min(100%, 68px, 13.5cqh);
+}

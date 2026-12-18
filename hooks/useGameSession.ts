@@ -71,6 +71,7 @@ export function useGameSession(
 
   const sdkRef = useRef<GameSDK | null>(null);
   const menuSound = useRef<boolean | null>(null);
+  const menuMusic = useRef<boolean | null>(null);
 
   const [requested, setRequested] =
     useState(false);
@@ -175,7 +176,18 @@ export function useGameSession(
 
         sdk = session;
         sdkRef.current = session;
-        if (entry.slug === "snake" && menuSound.current !== null) session.settings.update({ soundEnabled: menuSound.current });
+
+        if (menuSound.current !== null || menuMusic.current !== null) {
+          session.settings.update({
+            soundEnabled:
+              menuSound.current ?? session.settings.current.soundEnabled,
+            musicEnabled:
+              menuMusic.current ?? session.settings.current.musicEnabled,
+          });
+
+          menuSound.current = null;
+          menuMusic.current = null;
+        }
 
         unsubscribers.push(
           session.events.on(
@@ -393,20 +405,32 @@ export function useGameSession(
     const sdk = sdkRef.current;
 
     if (!sdk) {
-      if (entry.slug === "snake") {
-        menuSound.current = !(menuSound.current ?? true);
-        setSnapshot(previous => ({ ...previous, soundEnabled: menuSound.current ?? true }));
-      }
+      const currentEnabled =
+        menuSound.current ?? snapshot.soundEnabled;
+      const nextEnabled = !currentEnabled;
+
+      menuSound.current = nextEnabled;
+      menuMusic.current = nextEnabled;
+
+      setSnapshot((previous) => ({
+        ...previous,
+        soundEnabled: nextEnabled,
+      }));
+
       return;
     }
 
+    const current = sdk.settings.current;
+    const nextEnabled =
+      !(current.soundEnabled && current.musicEnabled);
+
     sdk.settings.update({
-      soundEnabled:
-        !sdk.settings.current.soundEnabled,
+      soundEnabled: nextEnabled,
+      musicEnabled: nextEnabled,
     });
 
     focusGame();
-  }, [focusGame, entry.slug]);
+  }, [focusGame, snapshot.soundEnabled]);
 
   const remainingTime =
     entry.config.durationSeconds === undefined

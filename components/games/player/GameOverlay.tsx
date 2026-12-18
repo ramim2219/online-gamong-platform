@@ -17,6 +17,7 @@ import SnakeDigits from "./SnakeDigits";
 
 interface GameOverlayProps {
   snakeTheme?: boolean;
+  colorSortTheme?: boolean;
   title: string;
   description: string;
   state: GameState;
@@ -154,7 +155,8 @@ function ArtButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="block shrink-0 transition-transform hover:scale-[1.035] active:scale-[0.97] focus-visible:outline focus-visible:outline-4 focus-visible:outline-cyan-300"
+      data-button-style={file}
+      className="csp-fantasy-menu-button block shrink-0 transition-transform hover:scale-[1.035] active:scale-[0.97] focus-visible:outline focus-visible:outline-4 focus-visible:outline-cyan-300"
       style={{
         width,
         aspectRatio: "2.65 / 1",
@@ -266,8 +268,142 @@ function SnakeInfoDialog({
   );
 }
 
+
+type ColorSortInfoKey = "about" | "howToPlay" | "controls";
+
+function ColorSortImageButton({
+  file,
+  label,
+  onClick,
+  width = "min(78vw, 330px)",
+}: {
+  file: string;
+  label: string;
+  onClick: () => void;
+  width?: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      data-button-style={file}
+      className="csp-fantasy-menu-button block shrink-0 transition-transform hover:scale-[1.035] active:scale-[0.97] focus-visible:outline focus-visible:outline-4 focus-visible:outline-violet-400"
+      style={{ width, aspectRatio: "4.2 / 1" }}
+    >
+      <span>{label}</span>
+    </button>
+  );
+}
+
+function ColorSortInfoDialog({
+  panel,
+  onClose,
+}: {
+  panel: ColorSortInfoKey;
+  onClose: () => void;
+}) {
+  const content = {
+    about: {
+      title: "About Color Sort Puzzle",
+      text: "Color Sort Puzzle is a relaxing, family-friendly liquid sorting game. Organize the mixed colors into separate glass tubes, plan each move carefully, and enjoy unlimited stages with gradually increasing difficulty.",
+    },
+    controls: {
+      title: "Controls & Rules",
+      text: "Tap or click a tube to select its top color group, then tap another tube to pour. You can pour only into an empty tube or onto the same top color, and the destination must have enough free space for the whole group. Use Undo to reverse a move, Hint to reveal a possible move, Pause to take a break, and Restart to begin again.",
+    },
+    howToPlay: {
+      title: "How to Play",
+      text: "Sort all liquid colors so every non-empty tube contains one color only.",
+    },
+  }[panel];
+
+  return (
+    <div
+      className="absolute inset-0 z-[70] flex items-center justify-center bg-violet-950/20 p-3"
+      onClick={onClose}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label={content.title}
+        className="relative flex max-h-full w-full max-w-2xl flex-col items-center overflow-auto rounded-2xl p-2"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          aria-label="Close information"
+          onClick={onClose}
+          className="absolute right-1 top-1 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-violet-900 shadow-md"
+        >
+          <X size={22} />
+        </button>
+
+        {panel === "howToPlay" ? (
+          <Image
+            src="/games/color-sort-puzzle/images/rules/how-to-play.webp"
+            alt="How to play Color Sort Puzzle"
+            width={1086}
+            height={1448}
+            sizes="(max-width: 640px) 94vw, 650px"
+            className="block max-h-[88svh] w-auto max-w-full rounded-xl object-contain"
+          />
+        ) : (
+          <div className="w-full rounded-2xl border border-white/60 bg-white/90 p-5 text-left text-violet-950 shadow-xl backdrop-blur-sm sm:p-7">
+            <h3 className="text-xl font-black sm:text-2xl">
+              {content.title}
+            </h3>
+            <p className="mt-3 text-sm leading-7 sm:text-base">
+              {content.text}
+            </p>
+            {panel === "controls" && (
+              <ul className="mt-4 list-disc space-y-1 pl-5 text-sm leading-6">
+                <li>Tap / Click: Select a tube and pour.</li>
+                <li>Undo: Restore the previous move.</li>
+                <li>Hint: Highlight a valid move.</li>
+                <li>Pause / Resume: Pause or continue.</li>
+                <li>Restart: Start again from Level 1.</li>
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function ColorSortInfoButtons({
+  onSelect,
+}: {
+  onSelect: (panel: ColorSortInfoKey) => void;
+}) {
+  return (
+    <div className="grid w-full max-w-[330px] grid-cols-2 gap-2">
+      <ColorSortImageButton
+        file="about"
+        label="About"
+        onClick={() => onSelect("about")}
+        width="100%"
+      />
+      <ColorSortImageButton
+        file="how-to-play"
+        label="How to Play"
+        onClick={() => onSelect("howToPlay")}
+        width="100%"
+      />
+      <ColorSortImageButton
+        file="controls"
+        label="Controls"
+        onClick={() => onSelect("controls")}
+        width="100%"
+      />
+    </div>
+  );
+}
+
 export default function GameOverlay({
   snakeTheme,
+  colorSortTheme,
   title,
   description,
   state,
@@ -287,14 +423,17 @@ export default function GameOverlay({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [activeInfo, setActiveInfo] =
     useState<SnakeInfoKey | null>(null);
+  const [activeColorSortInfo, setActiveColorSortInfo] =
+    useState<ColorSortInfoKey | null>(null);
 
   useEffect(() => {
-    if (!activeInfo) return;
+    if (!activeInfo && !activeColorSortInfo) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         setActiveInfo(null);
+        setActiveColorSortInfo(null);
       }
     };
 
@@ -303,7 +442,7 @@ export default function GameOverlay({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [activeInfo]);
+  }, [activeInfo, activeColorSortInfo]);
 
   if (state === "running" && !error) return null;
 
@@ -322,13 +461,24 @@ export default function GameOverlay({
               backgroundSize: "cover",
               backgroundPosition: "center",
             }
-          : undefined
+          : colorSortTheme
+            ? {
+                backgroundImage: `url(/games/color-sort-puzzle/images/backgrounds/${background === "gameover-background.webp" ? "gameplay-background.webp" : "menu-background.webp"})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                backgroundColor: "#28065d",
+              }
+            : undefined
       }
-      className="absolute inset-0 z-40 flex flex-col items-center justify-center overflow-y-auto bg-slate-950/90 p-3 text-center text-white backdrop-blur-sm"
+      className={`absolute inset-0 z-40 flex flex-col items-center justify-center overflow-y-auto p-3 text-center text-white ${
+        snakeTheme || colorSortTheme
+          ? "bg-transparent backdrop-blur-none"
+          : "bg-slate-950/90 backdrop-blur-sm"
+      }`}
     >
       <div
-        aria-hidden={Boolean(activeInfo)}
-        style={activeInfo ? { visibility: "hidden" } : undefined}
+        aria-hidden={Boolean(activeInfo || activeColorSortInfo)}
+        style={activeInfo || activeColorSortInfo ? { visibility: "hidden" } : undefined}
         className="flex w-full max-w-lg flex-col items-center gap-2"
       >
         {isError ? (
@@ -353,10 +503,10 @@ export default function GameOverlay({
                 ENDLESS CYBER JUNGLE
               </p>
             )}
-            <h2 className="text-2xl font-black text-white drop-shadow-lg">
+            <h2 className={`text-2xl font-black drop-shadow-lg ${colorSortTheme ? "text-violet-950" : "text-white"}`}>
               {title}
             </h2>
-            <p className="max-w-sm text-sm text-slate-200">
+            <p className={`max-w-sm text-sm ${colorSortTheme ? "text-violet-900" : "text-slate-200"}`}>
               {description}
             </p>
 
@@ -384,6 +534,32 @@ export default function GameOverlay({
                   />
                 </div>
               </>
+            ) : colorSortTheme ? (
+              <>
+                <ColorSortImageButton
+                  file="play"
+                  label="Play"
+                  onClick={onStart}
+                />
+                <ColorSortInfoButtons onSelect={setActiveColorSortInfo} />
+                <p className="rounded-full border border-white/80 bg-white/75 px-4 py-1 text-xs font-black tracking-wide text-violet-950 shadow-sm">
+                  BEST SCORE: {highScore}
+                </p>
+                <div className="flex w-full max-w-[330px] items-center justify-center gap-2">
+                  <ColorSortImageButton
+                    file="sound"
+                    label={soundEnabled ? "Mute sound" : "Enable sound"}
+                    onClick={() => onToggleSound?.()}
+                    width="min(38vw, 155px)"
+                  />
+                  <ColorSortImageButton
+                    file="settings"
+                    label="Settings"
+                    onClick={() => setSettingsOpen(true)}
+                    width="min(38vw, 155px)"
+                  />
+                </div>
+              </>
             ) : (
               <button
                 type="button"
@@ -407,7 +583,7 @@ export default function GameOverlay({
           </>
         ) : state === "paused" ? (
           <>
-            <h2 className="text-2xl font-black text-white">
+            <h2 className={`text-2xl font-black ${colorSortTheme ? "text-violet-950" : "text-white"}`}>
               GAME PAUSED
             </h2>
             {snakeTheme ? (
@@ -429,6 +605,24 @@ export default function GameOverlay({
                   onClick={() => setSettingsOpen(true)}
                 />
                 <SnakeInfoButtons onSelect={setActiveInfo} />
+              </>
+            ) : colorSortTheme ? (
+              <>
+                <ColorSortImageButton
+                  file="resume"
+                  label="Resume"
+                  onClick={onResume}
+                />
+                <ColorSortImageButton
+                  file="restart"
+                  label="Restart"
+                  onClick={onRestart}
+                />
+                <ColorSortImageButton
+                  file="home"
+                  label="Back to game menu"
+                  onClick={onExitFullscreen}
+                />
               </>
             ) : (
               <>
@@ -485,6 +679,20 @@ export default function GameOverlay({
                   onClick={onRestart}
                 />
               </>
+            ) : colorSortTheme ? (
+              <>
+                <h2 className="text-3xl font-black text-violet-950 drop-shadow-sm">
+                  PUZZLE COMPLETE
+                </h2>
+                <p className="rounded-xl bg-white/75 px-4 py-2 font-bold text-violet-950">
+                  Score: {result?.score ?? score} · Best: {result?.highScore ?? highScore}
+                </p>
+                <ColorSortImageButton
+                  file="restart"
+                  label="Play Again"
+                  onClick={onRestart}
+                />
+              </>
             ) : (
               <>
                 <h2 className="text-2xl font-bold">Game Over</h2>
@@ -520,32 +728,41 @@ export default function GameOverlay({
         )}
       </div>
 
-      {snakeTheme && settingsOpen && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4">
-          <section className="w-full max-w-sm rounded-2xl border border-emerald-300/40 bg-[#031b24] p-4 shadow-[0_0_35px_#00ff9955]">
+      {(snakeTheme || colorSortTheme) && settingsOpen && (
+        <div className={`absolute inset-0 z-50 flex items-center justify-center p-4 ${colorSortTheme ? "bg-violet-950/20" : "bg-slate-950/80"}`}>
+          <section className={`w-full max-w-sm rounded-2xl p-4 ${colorSortTheme ? "border border-white/70 bg-white/90 text-violet-950 shadow-xl" : "border border-emerald-300/40 bg-[#031b24] shadow-[0_0_35px_#00ff9955]"}`}>
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-xl font-black text-white">
+              <h3 className={`text-xl font-black ${colorSortTheme ? "text-violet-950" : "text-white"}`}>
                 GAME SETTINGS
               </h3>
               <button
                 type="button"
                 aria-label="Close settings"
                 onClick={() => setSettingsOpen(false)}
-                className="rounded-lg p-2 text-white hover:bg-white/10"
+                className={`rounded-lg p-2 ${colorSortTheme ? "text-violet-950 hover:bg-violet-100" : "text-white hover:bg-white/10"}`}
               >
                 <X />
               </button>
             </div>
-            <ArtButton
-              file={soundEnabled ? "sound-on" : "sound-off"}
-              label={`Sound ${soundEnabled ? "On" : "Off"}`}
-              onClick={() => onToggleSound?.()}
-              width="min(82vw, 360px)"
-            />
+            {colorSortTheme ? (
+              <ColorSortImageButton
+                file="sound"
+                label={`Sound ${soundEnabled ? "On" : "Off"}`}
+                onClick={() => onToggleSound?.()}
+                width="min(78vw, 320px)"
+              />
+            ) : (
+              <ArtButton
+                file={soundEnabled ? "sound-on" : "sound-off"}
+                label={`Sound ${soundEnabled ? "On" : "Off"}`}
+                onClick={() => onToggleSound?.()}
+                width="min(82vw, 360px)"
+              />
+            )}
             <button
               type="button"
               onClick={() => setSettingsOpen(false)}
-              className="mt-3 w-full rounded-xl bg-emerald-500 px-4 py-3 font-black text-slate-950"
+              className={`mt-3 w-full rounded-xl px-4 py-3 font-black ${colorSortTheme ? "bg-violet-500 text-white" : "bg-emerald-500 text-slate-950"}`}
             >
               Done
             </button>
@@ -557,6 +774,12 @@ export default function GameOverlay({
         <SnakeInfoDialog
           panelKey={activeInfo}
           onClose={() => setActiveInfo(null)}
+        />
+      )}
+      {colorSortTheme && activeColorSortInfo && (
+        <ColorSortInfoDialog
+          panel={activeColorSortInfo}
+          onClose={() => setActiveColorSortInfo(null)}
         />
       )}
     </div>

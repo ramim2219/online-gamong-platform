@@ -18,6 +18,19 @@ const registry: readonly GameRegistryEntry[] = [
       (await import("@/games/snake")).createSnakeGame,
   },
   {
+    id: "game-007",
+    slug: "color-sort-puzzle",
+    engine: "dom",
+    config: {
+      aspectRatio: 3 / 4,
+      inputMode: "pointer",
+      autoFullscreenOnMobile: true,
+      autoPauseOnBlur: true,
+    },
+    load: async () =>
+      (await import("@/games/color-sort-puzzle")).createColorSortPuzzleGame,
+  },
+  {
     id: "game-004",
 
     slug: "rolling-ball-3d",

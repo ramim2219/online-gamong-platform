@@ -1,0 +1,6 @@
+NEW VISUAL DESIGN UPDATE
+1. Added newly generated purple fantasy-lab Color Sort Puzzle cover art.
+2. Added a glass tube style reference inspired by the supplied examples.
+3. Preserved existing active transparent tube sprite to avoid checkerboard artifacts.
+4. Preserved existing game logic, curved liquid pouring animation, background music,
+   level-up sticker and sound effects.

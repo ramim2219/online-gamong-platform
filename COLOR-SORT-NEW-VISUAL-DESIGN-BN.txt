@@ -1,0 +1,27 @@
+COLOR SORT PUZZLE — NEW VISUAL UPDATE
+
+এই আপডেটে তোমার দেওয়া reference image থেকে purple fantasy-lab theme,
+glossy glass tube, vivid liquid colors এবং realistic pouring look অনুসরণ করা হয়েছে।
+
+নতুন generated assets:
+- public/games/color-sort-puzzle/thumbnail.webp
+  নতুন game cover / thumbnail হিসেবে ব্যবহার হবে।
+- public/games/color-sort-puzzle/images/assets/thumbnail-landscape-new.webp
+  একই cover-এর আলাদা copy।
+- public/games/color-sort-puzzle/images/assets/tube-style-reference.webp
+  নতুন glass tube style-এর visual reference।
+
+Gameplay:
+- আগের playable tube rendering এবং game logic রাখা হয়েছে।
+- আগের curved liquid-pour animation, source tube tilt, liquid stream,
+  moving droplets, receiving ripple, level-up sticker, music এবং SFX রাখা হয়েছে।
+- tube-style-reference.webp-এ checkerboard matte আছে, তাই সেটিকে active
+  transparent tube sprite হিসেবে ব্যবহার করা হয়নি। Existing tube-empty.png
+  active sprite হিসেবেই রাখা হয়েছে যাতে game-এ checkerboard দেখা না যায়।
+
+মূল game source:
+- games/color-sort-puzzle/ColorSortPuzzleGame.ts
+- app/globals.css
+
+নোট: এই ZIP-এ project-এর source files এবং public assets রয়েছে; এটি standalone
+Next.js app নয়। আগের project-এর matching paths-এ merge/replace করতে হবে।

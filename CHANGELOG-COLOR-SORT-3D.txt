@@ -1,0 +1,8 @@
+COLOR SORT PUZZLE — 3D THEME UPDATE
+- Replaced menu and gameplay backgrounds with a new vertical fantasy cave background.
+- Rebuilt thumbnail in a cohesive 3D purple neon style.
+- Added 3D glass/liquid depth, shadows, highlights and glossy color shading.
+- Updated header, stats, status and action button styling.
+- Added new 3D UI style reference artwork.
+- Updated How to Play illustration and bilingual-ready rules source/PDF styling.
+- Preserved existing gameplay logic, unlimited progression, pouring animation, music and SFX.

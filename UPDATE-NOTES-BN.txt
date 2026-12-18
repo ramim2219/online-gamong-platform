@@ -1,0 +1,20 @@
+COLOR SORT PUZZLE — UPDATED CODE BUNDLE
+
+Updates:
+1. Original 20-second instrumental background music.
+2. LEVEL UP sticker + fanfare after each completed stage, before next stage begins.
+3. Slow tube-to-tube liquid pour animation with a visible liquid stream.
+4. Removed horizontal borders between same-color liquid segments.
+5. Increased liquid saturation and visual contrast.
+
+Main changed files:
+- games/color-sort-puzzle/ColorSortPuzzleGame.ts
+- app/globals.css
+
+New assets:
+- public/games/color-sort-puzzle/audio/music/color-sort-background.wav
+- public/games/color-sort-puzzle/audio/sfx/level-up.wav
+- public/games/color-sort-puzzle/images/ui/level-up-sticker.webp
+
+The archive contains all files from the uploaded changed-files bundle plus these updates.
+Apply/merge the included paths into the matching paths in your Next.js project.

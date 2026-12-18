@@ -278,6 +278,7 @@ function RegisteredGamePlayer({
 
           <GameOverlay
             snakeTheme={entry.slug === "snake"}
+            colorSortTheme={entry.slug === "color-sort-puzzle"}
             title={title}
             description={description}
             state={snapshot.state}

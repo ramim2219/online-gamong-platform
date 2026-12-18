@@ -14,10 +14,17 @@ import {
 import { games } from "@/data/games";
 
 describe("Game Runtime Registry", () => {
-  it("registers Rolling Ball 3D", () => {
-    expect(
-      isGameRegistered("rolling-ball-3d")
-    ).toBe(true);
+  it("registers Rolling Ball 3D and Color Sort Puzzle", () => {
+    expect(isGameRegistered("rolling-ball-3d")).toBe(true);
+    expect(isGameRegistered("color-sort-puzzle")).toBe(true);
+  });
+
+  it("registers Color Sort Puzzle with the DOM engine", () => {
+    const entry = getGameRegistryEntry("color-sort-puzzle");
+
+    expect(entry?.id).toBe("game-007");
+    expect(entry?.engine).toBe("dom");
+    expect(entry?.config.inputMode).toBe("pointer");
   });
 
 
@@ -90,7 +97,7 @@ describe("Game Runtime Registry", () => {
   it("returns all registered games", () => {
     expect(
       getRegisteredGames()
-    ).toHaveLength(2);
+    ).toHaveLength(3);
   });
 
   it("has unique IDs and slugs", () => {

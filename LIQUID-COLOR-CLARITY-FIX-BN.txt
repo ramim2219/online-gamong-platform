@@ -1,0 +1,21 @@
+COLOR SORT PUZZLE — LIQUID COLOR CLARITY FIX
+
+তোমার সর্বশেষ reference image অনুযায়ী Glass-এর ভেতরের liquid এখন আরও clean এবং vivid হবে।
+
+আগের সমস্যার কারণ:
+- Tube-এর front glass image-এ নীল/সাদা translucent body ছিল।
+- সেই glass overlay liquid-এর ওপর পড়ে রংকে ফিকে ও cloudy করে দিচ্ছিল।
+
+যা পরিবর্তন করা হয়েছে:
+1. Tube sprite-এর central front window transparent করা হয়েছে।
+2. Glass-এর top rim, bottom rim এবং slim side highlights রাখা হয়েছে।
+3. Liquid-এর opacity 100% করা হয়েছে।
+4. Liquid-এর ওপরের অতিরিক্ত white reflection/shadow কমানো হয়েছে।
+5. প্রতিটি color এখন পরিষ্কার, solid এবং saturated দেখানোর জন্য simple gradient ব্যবহার করছে।
+6. Existing source-tube front/tilt animation, curved pour stream, music, SFX ও level progression অক্ষত।
+
+Changed files:
+- public/games/color-sort-puzzle/images/assets/tube-empty.png
+- app/globals.css
+
+এই update আগের complete 3D source/assets bundle-এর ওপর তৈরি।

@@ -1,0 +1,18 @@
+COLOR SORT PUZZLE — LEVEL COMPLETION FIX
+
+সমস্যা:
+আগের isPuzzleSolved() function কোনো tube-এ একই রঙের liquid থাকলেই সেটিকে sorted ধরত,
+যদিও tube-টি পুরোপুরি ভর্তি হয়নি। ফলে সব color tube সম্পূর্ণ হওয়ার আগেই পরের Level শুরু হতো।
+
+সমাধান:
+এখন Puzzle সম্পূর্ণ হবে শুধু তখনই, যখন:
+1. প্রতিটি non-empty bottle ঠিক ৪টি layer দিয়ে সম্পূর্ণ ভর্তি থাকবে।
+2. প্রতিটি ভর্তি bottle-এর সব layer একই রঙের হবে।
+3. অতিরিক্ত empty bottle খালি থাকতে পারবে।
+4. আংশিক ভর্তি bottle থাকলে Level complete হবে না।
+
+পরিবর্তিত ফাইল:
+- games/color-sort-puzzle/model.ts
+- tests/color-sort-puzzle/model.test.ts
+
+আগের pouring animation, fullscreen layout, bottle count এবং background progression অপরিবর্তিত।

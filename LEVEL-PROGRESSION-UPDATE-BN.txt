@@ -1,0 +1,28 @@
+COLOR SORT PUZZLE — LEVEL 1–30 UPDATE
+
+Bottle progression:
+- Level 1: 2 bottles
+- Level 2: 3 bottles
+- ...
+- Level 12: 13 bottles
+- Levels 13–20: 12 bottles each
+- Levels 21–30: 16 bottles each
+
+Difficulty:
+- Level 1–12: bottle count and color count increase progressively.
+- Level 13–20: 10 colors, 12 bottles; scramble moves increase by level.
+- Level 21–30: 14 distinct colors, 16 bottles; harder scramble progression.
+
+Background:
+- Theme 1: Levels 1–12 (existing purple fantasy background)
+- Theme 2: Levels 13–20 (purple/pink/cyan gradient)
+- Theme 3: Levels 21–30 (deep blue/gold/pink gradient)
+
+Level 30 is the final level. After completion, a campaign-complete message is shown.
+
+Updated files:
+- games/color-sort-puzzle/model.ts
+- games/color-sort-puzzle/ColorSortPuzzleGame.ts
+- app/globals.css
+- tests/color-sort-puzzle/model.test.ts
+- README-COLOR-SORT-PUZZLE-BN.md

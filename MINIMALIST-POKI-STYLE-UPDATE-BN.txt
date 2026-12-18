@@ -1,0 +1,41 @@
+COLOR SORT PUZZLE — MINIMALIST 2D UPDATE
+
+তোমার screenshot অনুযায়ী আগের Purple 3D Fantasy Theme সরিয়ে নতুন Chalkboard Style করা হয়েছে।
+
+Visual:
+- Black/Charcoal doodle-pattern background
+- Top row-এ compact blue controls
+- Centered LEVEL indicator
+- Small coin counter
+- Thin white outlined glass tubes
+- Liquid-এর রং clean, flat, vivid এবং fully opaque
+- Heavy 3D shine, glass haze, neon glow বাদ
+
+Gameplay:
+- Tube select করলে হালকা উপরে উঠবে
+- Valid destination select করলে source tube কাত হবে
+- Smooth curved stream দিয়ে liquid অন্য tube-এ যাবে
+- Existing unlimited level, undo, hint, restart, pause, score system রাখা হয়েছে
+
+Audio:
+Poki Water Color Sort-এর calm/tactile puzzle genre থেকে অনুপ্রাণিত হয়ে নতুন original SFX:
+- button click
+- tube select pop
+- soft water glug / pour start
+- pour complete plop
+- invalid move
+- hint chime
+- undo
+- level complete / level up / victory
+
+Poki page-এ দেখা game rules অনুযায়ী tap/click দিয়ে tube select করে অন্য tube-এ liquid pour করা হয়; valid destination হলো empty tube অথবা same top color tube. Undo এবং Hint mechanics-ও রাখা হয়েছে.
+
+Changed:
+- games/color-sort-puzzle/ColorSortPuzzleGame.ts
+- app/globals.css
+- images/backgrounds/doodle-background.svg
+- images/assets/tube-outline.svg
+- images/rules/how-to-play.webp
+- thumbnail.webp
+- audio/sfx/*.wav
+- docs/Color_Sort_Puzzle_Rules.pdf
