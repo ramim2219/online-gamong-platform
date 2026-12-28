@@ -17,6 +17,7 @@ describe("Game Runtime Registry", () => {
   it("registers Rolling Ball 3D and Color Sort Puzzle", () => {
     expect(isGameRegistered("rolling-ball-3d")).toBe(true);
     expect(isGameRegistered("color-sort-puzzle")).toBe(true);
+    expect(isGameRegistered("bus-driving-3d")).toBe(true);
   });
 
   it("registers Color Sort Puzzle with the DOM engine", () => {
@@ -97,7 +98,7 @@ describe("Game Runtime Registry", () => {
   it("returns all registered games", () => {
     expect(
       getRegisteredGames()
-    ).toHaveLength(3);
+    ).toHaveLength(4);
   });
 
   it("has unique IDs and slugs", () => {

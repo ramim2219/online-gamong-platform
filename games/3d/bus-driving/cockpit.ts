@@ -1,0 +1,185 @@
+import * as THREE from "three";
+import { switches } from "./dashboardControls";
+
+// Photo cockpit with transparent windows, plus live speed and mirror on top.
+// Positions are in 1920x1080 screen coordinates.
+export class BusCockpit {
+  private root = new THREE.Group();
+  private k: number;
+  private photo: THREE.Texture;
+  private canvas = document.createElement("canvas");
+  private screenTexture: THREE.CanvasTexture;
+  private shown = -1;
+  private maps: THREE.Texture[] = [];
+  private wheel!: THREE.Mesh;
+  private rest!: Float32Array;
+  private wiper!: THREE.Group;
+  private sweep = 0;
+  private pedals: THREE.Mesh[] = [];
+  private dials: { canvas: HTMLCanvasElement; texture: THREE.CanvasTexture }[] = [];
+
+  constructor(private camera: THREE.PerspectiveCamera) {
+    this.k = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / 1080;
+    camera.add(this.root);
+    this.photo = new THREE.TextureLoader().load("/games/bus-driving-3d/cockpit.png");
+    this.photo.colorSpace = THREE.SRGBColorSpace;
+    this.add(this.photo, 0, 0, 1920, 1080, 100);
+
+    const P = 1920 / 1672;
+    this.canvas.width = 208;
+    this.canvas.height = 242;
+    this.screenTexture = new THREE.CanvasTexture(this.canvas);
+    this.screenTexture.colorSpace = THREE.SRGBColorSpace;
+    this.add(this.screenTexture, 820, 626, 122, 142, 101);
+
+    for (const x of [639, 894]) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 160;
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      this.add(texture, x * P - 70, 617 * P - 70, 140, 140, 101);
+      this.dials.push({ canvas, texture });
+    }
+
+    const loader = new THREE.TextureLoader();
+    const load = (name: string) => {
+      const map = loader.load(`/games/bus-driving-3d/${name}.png`);
+      map.colorSpace = THREE.SRGBColorSpace;
+      this.maps.push(map);
+      return map;
+    };
+    // Pedals sit beside the wheel so the driver can see them move.
+    for (const [name, x, y, w, h] of [["brake", 1165, 835, 107, 68], ["gas", 1295, 800, 52, 132]] as const) {
+      const pedal = this.add(load(name), x * P, y * P, w * P, h * P, 102);
+      this.pedals.push(pedal);
+    }
+
+    // Steering wheel and hands: a fine mesh that twists with the steering
+    this.wheel = this.add(load("wheel"), 250 * P, 500 * P, 1037 * P, 583 * P, 103);
+    this.wheel.geometry.dispose();
+    this.wheel.geometry = new THREE.PlaneGeometry(1037 * P * this.k, 583 * P * this.k, 80, 48);
+    this.rest = new Float32Array(this.wheel.geometry.attributes.position.array);
+
+    // Wiper pivoting at the bottom of the windscreen
+    const blade = this.add(this.paint(20, 470, (c) => {
+      c.fillStyle = "#101214";
+      c.fillRect(6, 0, 8, 470);
+      c.fillRect(0, 0, 20, 250);
+    }), 960, 540, 20, 470, 99);
+    blade.position.set(0, 235 * this.k, 0);
+    this.wiper = new THREE.Group();
+    this.wiper.position.set((570 - 960) * this.k, (540 - 592) * this.k, -1);
+    this.wiper.add(blade);
+    this.root.add(this.wiper);
+  }
+
+  private paint(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const context = canvas.getContext("2d");
+    if (context) draw(context);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
+
+  private add(map: THREE.Texture, x: number, y: number, w: number, h: number, order: number) {
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(w * this.k, h * this.k),
+      new THREE.MeshBasicMaterial({
+        map, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false,
+      }),
+    );
+    mesh.renderOrder = order;
+    mesh.position.set((x + w / 2 - 960) * this.k, (540 - y - h / 2) * this.k, -1);
+    this.root.add(mesh);
+    return mesh;
+  }
+
+  // The mirror sits behind the frame, which trims it to the rounded glass.
+  addMirror(texture: THREE.Texture) {
+    texture.repeat.x = -1;
+    texture.offset.x = 1;
+    const P = 1920 / 1672;
+    const glass = this.add(texture, 331 * P, 9 * P, 125 * P, 236 * P, 99.5);
+    const mask = new THREE.TextureLoader().load("/games/bus-driving-3d/mirror-mask.png");
+    this.maps.push(mask);
+    (glass.material as THREE.MeshBasicMaterial).alphaMap = mask;
+  }
+
+  private twist(angle: number) {
+    const position = this.wheel.geometry.attributes.position;
+    const cx = (881 - 960) * this.k - this.wheel.position.x;
+    const cy = (540 - 913) * this.k - this.wheel.position.y;
+    for (let i = 0; i < position.count; i += 1) {
+      const x = this.rest[i * 3] - cx;
+      const y = this.rest[i * 3 + 1] - cy;
+      // Full turn at the rim and hands, fading out along the forearms.
+      const t = THREE.MathUtils.clamp((570 - Math.hypot(x, y) / this.k) / 171, 0, 1);
+      const a = angle * t * t * (3 - 2 * t);
+      position.setXY(i, cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a));
+    }
+    position.needsUpdate = true;
+  }
+
+  private drawDial(index: number, value: number, max: number) {
+    const { canvas, texture } = this.dials[index];
+    const c = canvas.getContext("2d");
+    if (!c) return;
+    c.clearRect(0, 0, 160, 160);
+    c.fillStyle = c.strokeStyle = "#e8ecef";
+    c.font = "14px Arial";
+    c.textAlign = "center";
+    for (let i = 0; i <= 6; i += 1) {
+      const a = 2.35 + (i / 6) * 4.7;
+      c.fillText(String((max / 6) * i), 80 + Math.cos(a) * 52, 85 + Math.sin(a) * 52);
+    }
+    const a = 2.35 + THREE.MathUtils.clamp(value / max, 0, 1) * 4.7;
+    c.strokeStyle = "#ff4d33";
+    c.lineWidth = 5;
+    c.beginPath();
+    c.moveTo(80, 80);
+    c.lineTo(80 + Math.cos(a) * 58, 80 + Math.sin(a) * 58);
+    c.stroke();
+    texture.needsUpdate = true;
+  }
+
+  update(dt: number, _time: number, steering: number, speed: number, throttle = 0, brake = 0) {
+    this.twist(-steering * 0.3);
+    // The wiper finishes its stroke and parks when switched off.
+    if (switches.wiper || this.sweep % (Math.PI * 2) > 0.1) this.sweep += dt * 2.8;
+    this.wiper.rotation.z = -0.3 - (0.5 - 0.5 * Math.cos(this.sweep)) * 0.9;
+    this.pedals[0].scale.y = 1 - brake * 0.3;
+    this.pedals[1].scale.y = 1 - throttle * 0.3;
+    this.drawDial(0, speed * 3.6, 150);
+    this.drawDial(1, speed > 0.2 ? 8 + (speed % 9) * 1.8 : 6 + throttle * 6, 30);
+    this.root.scale.set(this.camera.aspect / (16 / 9), 1, 1);
+    const kmh = Math.round(speed * 3.6);
+    const c = this.canvas.getContext("2d");
+    if (!c || kmh === this.shown) return;
+    this.shown = kmh;
+    c.fillStyle = "#0c1a30";
+    c.fillRect(0, 0, 208, 242);
+    c.textAlign = "center";
+    c.fillStyle = "#fff";
+    c.font = "bold 84px Arial";
+    c.fillText(String(kmh), 104, 140);
+    c.font = "26px Arial";
+    c.fillText("km/h", 104, 190);
+    this.screenTexture.needsUpdate = true;
+  }
+
+  dispose() {
+    this.photo.dispose();
+    this.maps.forEach((map) => map.dispose());
+    this.screenTexture.dispose();
+    this.root.traverse((item) => {
+      if (item instanceof THREE.Mesh) {
+        item.geometry.dispose();
+        (item.material as THREE.Material).dispose();
+      }
+    });
+    this.root.removeFromParent();
+  }
+}

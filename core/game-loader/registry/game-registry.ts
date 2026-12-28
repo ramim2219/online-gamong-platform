@@ -31,19 +31,6 @@ const registry: readonly GameRegistryEntry[] = [
       (await import("@/games/color-sort-puzzle")).createColorSortPuzzleGame,
   },
   {
-    id: "game-008",
-    slug: "parking-jam-3d",
-    engine: "dom",
-    config: {
-      aspectRatio: 4 / 3,
-      inputMode: "drag",
-      autoFullscreenOnMobile: true,
-      autoPauseOnBlur: true,
-    },
-    load: async () =>
-      (await import("@/games/parking-jam-3d")).createParkingJam3DGame,
-  },
-  {
     id: "game-004",
 
     slug: "rolling-ball-3d",
@@ -69,6 +56,20 @@ const registry: readonly GameRegistryEntry[] = [
 
       return gameModule.createRollingBallGame;
     },
+  },
+
+  {
+    id: "game-008",
+    slug: "bus-driving-3d",
+    engine: "threejs",
+    config: {
+      aspectRatio: 16 / 9,
+      inputMode: "joystick",
+      autoFullscreenOnMobile: true,
+      autoPauseOnBlur: true,
+    },
+    load: async () =>
+      (await import("@/games/3d/bus-driving")).createBusDrivingGame,
   },
 ];
 

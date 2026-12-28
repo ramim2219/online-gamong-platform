@@ -282,30 +282,35 @@ export function createPuzzle(
 
   // Keep the level playable and visibly mixed even with an unusual
   // deterministic/random source. Continue with safe reverse moves.
+  // Keep at least one empty tube available for the player.
+  // A single reversible move creates a valid unsolved state without
+  // consuming the final empty tube.
+  const currentEmptyTubeCount = tubes.filter(
+    (tube) => tube.length === 0,
+  ).length;
+
+  const puzzleIsSolved = tubes.every(
+    (tube) => tube.length === 0 || isTubeComplete(tube),
+  );
+
   if (
-    performedMoves === 0 ||
-    tubes.every((tube) => tube.length === 0 || tube.every((color) => color === tube[0]))
+    (performedMoves === 0 || puzzleIsSolved) &&
+    currentEmptyTubeCount > 1
   ) {
     const emptyIndex = tubes.findIndex((tube) => tube.length === 0);
-    const first = tubes.findIndex((tube) => tube.length === TUBE_CAPACITY);
 
-    if (emptyIndex >= 0 && first >= 0) {
-      const firstColor = tubes[first][TUBE_CAPACITY - 1];
-      tubes[first].pop();
-      tubes[emptyIndex].push(firstColor);
+    const sourceIndex = tubes.findIndex(
+      (tube) => tube.length === TUBE_CAPACITY,
+    );
 
-      const second = tubes.findIndex(
-        (tube, index) =>
-          index !== emptyIndex &&
-          tube.length === TUBE_CAPACITY &&
-          tube[TUBE_CAPACITY - 1] !== firstColor,
-      );
+    if (emptyIndex >= 0 && sourceIndex >= 0) {
+      const source = tubes[sourceIndex];
+      const destination = tubes[emptyIndex];
 
-      if (second >= 0) {
-        const secondColor = tubes[second][TUBE_CAPACITY - 1];
-        tubes[second].pop();
-        tubes[emptyIndex].push(secondColor);
-      }
+      const color = source[source.length - 1];
+
+      source.pop();
+      destination.push(color);
     }
   }
 
