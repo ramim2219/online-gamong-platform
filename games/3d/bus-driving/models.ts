@@ -16,6 +16,7 @@ export function loadTexture(file: string, repeatX = 1, repeatY = 1) {
 const VEHICLES = {
   sedan: [["sedan", 4.3], ["suv", 4.4], ["auto-rickshaw", 2.8]],
   van: [["van", 4.9]],
+  rickshaw: [["rickshaw", 2.6]],
   minibus: [["bus", 7.5], ["truck", 6.2]],
 } as const;
 
@@ -28,6 +29,7 @@ export function createModelVehicle(kind: keyof typeof VEHICLES) {
   const choices = VEHICLES[kind];
   const [name, length] = choices[counter++ % choices.length];
   const holder = new THREE.Group();
+  holder.userData.model = name;
   let model = cache.get(name);
   if (!model) {
     model = loader.loadAsync(`${ROOT}models/${name}.glb`).then(({ scene }) => {

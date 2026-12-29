@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   LoaderCircle,
@@ -14,10 +14,12 @@ import type {
 } from "@/core/game-sdk";
 
 import SnakeDigits from "./SnakeDigits";
+import BusGameOver from "./BusGameOver";
 
 interface GameOverlayProps {
   snakeTheme?: boolean;
   colorSortTheme?: boolean;
+  busTheme?: boolean;
   title: string;
   description: string;
   state: GameState;
@@ -404,6 +406,7 @@ function ColorSortInfoButtons({
 export default function GameOverlay({
   snakeTheme,
   colorSortTheme,
+  busTheme,
   title,
   description,
   state,
@@ -444,6 +447,31 @@ export default function GameOverlay({
     };
   }, [activeInfo, activeColorSortInfo]);
 
+  // Bus game: Up/Down choose a button on this overlay, Enter presses it.
+  const overlayRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!busTheme || (state !== "game-over" && state !== "paused")) return;
+    const buttons = () => Array.from(overlayRef.current?.querySelectorAll("button") ?? []);
+    buttons()[0]?.focus({ preventScroll: true });
+
+    const onKey = (event: KeyboardEvent) => {
+      const list = buttons();
+      const at = list.indexOf(document.activeElement as HTMLButtonElement);
+      if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+        event.preventDefault();
+        if (event.repeat) return;
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        list[(Math.max(at, 0) + step + list.length) % list.length]?.focus();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        if (!event.repeat) list[Math.max(at, 0)]?.click();
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [busTheme, state]);
+
   if (state === "running" && !error) return null;
 
   const isError = Boolean(error) || state === "error";
@@ -452,8 +480,22 @@ export default function GameOverlay({
     ? "gameover-background.webp"
     : "menu-background.webp";
 
+  if (busTheme && gameOver && !isError) {
+    return (
+      <BusGameOver
+        rootRef={overlayRef}
+        score={result?.score ?? score}
+        best={result?.highScore ?? highScore}
+        isNewBest={result?.isNewHighScore}
+        onPlayAgain={onRestart}
+        onExitFullscreen={isFullscreen ? onExitFullscreen : undefined}
+      />
+    );
+  }
+
   return (
     <div
+      ref={overlayRef}
       style={
         snakeTheme
           ? {

@@ -198,9 +198,13 @@ function RegisteredGamePlayer({
     snapshot.state === "running" &&
     !snapshot.error;
 
+  // The bus game draws its own score, pause and sound controls.
+  const ownControls = entry.slug === "bus-driving-3d";
+
   const hud = (
     <GameHUD
       snakeTheme={entry.slug === "snake"}
+      showStats={!ownControls}
       state={snapshot.state}
       score={snapshot.score}
       highScore={snapshot.highScore}
@@ -252,7 +256,7 @@ function RegisteredGamePlayer({
             }
           />
 
-          {isFullscreen && (
+          {isFullscreen && !ownControls && (
             <div className="game-fullscreen-hud">
               {hud}
             </div>
@@ -279,6 +283,7 @@ function RegisteredGamePlayer({
           <GameOverlay
             snakeTheme={entry.slug === "snake"}
             colorSortTheme={entry.slug === "color-sort-puzzle"}
+            busTheme={ownControls}
             title={title}
             description={description}
             state={snapshot.state}

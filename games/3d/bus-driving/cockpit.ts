@@ -13,7 +13,10 @@ export class BusCockpit {
   private maps: THREE.Texture[] = [];
   private wheel!: THREE.Mesh;
   private rest!: Float32Array;
-  private wiper!: THREE.Group;
+  private wipers: THREE.Group[] = [];
+  private shaded: THREE.MeshBasicMaterial[] = [];
+  wiperAngle = -1.45;
+  readonly wiperPivots = [[800, 600], [1300, 600]] as const;
   private sweep = 0;
   private pedals: THREE.Mesh[] = [];
   private dials: { canvas: HTMLCanvasElement; texture: THREE.CanvasTexture }[] = [];
@@ -60,17 +63,40 @@ export class BusCockpit {
     this.wheel.geometry = new THREE.PlaneGeometry(1037 * P * this.k, 583 * P * this.k, 80, 48);
     this.rest = new Float32Array(this.wheel.geometry.attributes.position.array);
 
-    // Wiper pivoting at the bottom of the windscreen
-    const blade = this.add(this.paint(20, 470, (c) => {
-      c.fillStyle = "#101214";
-      c.fillRect(6, 0, 8, 470);
-      c.fillRect(0, 0, 20, 250);
-    }), 960, 540, 20, 470, 99);
-    blade.position.set(0, 235 * this.k, 0);
-    this.wiper = new THREE.Group();
-    this.wiper.position.set((570 - 960) * this.k, (540 - 592) * this.k, -1);
-    this.wiper.add(blade);
-    this.root.add(this.wiper);
+    // Cockpit art that dims in bad weather (screens and mirror stay bright)
+    for (const item of this.root.children) {
+      if (item instanceof THREE.Mesh && item.renderOrder !== 101) {
+        this.shaded.push(item.material as THREE.MeshBasicMaterial);
+      }
+    }
+
+    // Two wipers: a metal arm carrying a rubber blade
+    const blade = this.paint(32, 500, (c) => {
+      c.fillStyle = "#3a3f45";
+      c.fillRect(13, 140, 6, 360);
+      c.fillStyle = "#0b0c0d";
+      c.fillRect(9, 0, 14, 370);
+      c.fillStyle = "#565c63";
+      c.fillRect(14, 8, 4, 354);
+    });
+    this.maps.push(blade);
+    for (const [x, y] of this.wiperPivots) {
+      const mesh = this.add(blade, 960, 540, 32, 440, 99);
+      mesh.position.set(0, 220 * this.k, 0);
+      const pivot = new THREE.Group();
+      pivot.position.set((x - 960) * this.k, (540 - y) * this.k, -1);
+      pivot.add(mesh);
+      this.root.add(pivot);
+      this.wipers.push(pivot);
+    }
+  }
+
+  addGlass(texture: THREE.Texture) {
+    this.add(texture, 0, 0, 1920, 1080, 98);
+  }
+
+  setShade(value: number) {
+    for (const material of this.shaded) material.color.setScalar(value);
   }
 
   private paint(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
@@ -147,9 +173,11 @@ export class BusCockpit {
 
   update(dt: number, _time: number, steering: number, speed: number, throttle = 0, brake = 0) {
     this.twist(-steering * 0.3);
-    // The wiper finishes its stroke and parks when switched off.
-    if (switches.wiper || this.sweep % (Math.PI * 2) > 0.1) this.sweep += dt * 2.8;
-    this.wiper.rotation.z = -0.3 - (0.5 - 0.5 * Math.cos(this.sweep)) * 0.9;
+    // The wipers finish their stroke and park when switched off.
+    if (switches.wiper || this.sweep % (Math.PI * 2) > 0.15) this.sweep += dt * 3.2;
+    else this.sweep = 0;
+    this.wiperAngle = -1.45 + (0.5 - 0.5 * Math.cos(this.sweep)) * 2.4;
+    for (const wiper of this.wipers) wiper.rotation.z = -this.wiperAngle;
     this.pedals[0].scale.y = 1 - brake * 0.3;
     this.pedals[1].scale.y = 1 - throttle * 0.3;
     this.drawDial(0, speed * 3.6, 150);

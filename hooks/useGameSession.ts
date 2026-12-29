@@ -73,14 +73,19 @@ export function useGameSession(
   const menuSound = useRef<boolean | null>(null);
   const menuMusic = useRef<boolean | null>(null);
 
+  // The bus game has its own start menu, so it loads without "Play Now".
+  const autoStart = entry.slug === "bus-driving-3d";
+
   const [requested, setRequested] =
-    useState(false);
+    useState(autoStart);
 
   const [attempt, setAttempt] = useState(0);
 
   const [snapshot, setSnapshot] =
     useState<SessionSnapshot>(
-      INITIAL_SNAPSHOT
+      autoStart
+        ? { ...INITIAL_SNAPSHOT, state: "initializing" }
+        : INITIAL_SNAPSHOT
     );
 
   const [joystickVersion, setJoystickVersion] =

@@ -15,6 +15,7 @@ import type { GameState } from "@/core/game-sdk";
 
 interface GameHUDProps {
   snakeTheme?: boolean;
+  showStats?: boolean;
   state: GameState;
   score: number;
   highScore: number;
@@ -38,6 +39,7 @@ const BUTTON_CLASS =
 
 export default function GameHUD({
   snakeTheme = false,
+  showStats = true,
   state,
   score,
   highScore,
@@ -62,6 +64,8 @@ export default function GameHUD({
       }
     >
       <div className="flex flex-wrap gap-2">
+        {showStats && (
+          <>
         <Stat label="Score" value={score} snakeTheme={snakeTheme} />
         <Stat label="Best" value={highScore} snakeTheme={snakeTheme} />
         {remainingTime !== null && (
@@ -70,6 +74,8 @@ export default function GameHUD({
             value={`${remainingTime}s`}
             danger={remainingTime <= 10}
           />
+        )}
+          </>
         )}
       </div>
 

@@ -1,11 +1,14 @@
 import * as THREE from "three";
 import { BaseThreeGameScene } from "@/engines/three";
 import { BusCockpit } from "./cockpit";
+import { Bridge } from "./bridge";
+import { isDesert } from "./desert";
 import { GameMenu } from "./gameMenu";
+import { Weather } from "./weather";
 import { clearModelCache, createModelVehicle, loadTexture } from "./models";
 
 type TrafficDirection = "same" | "oncoming";
-type TrafficKind = "sedan" | "van" | "minibus";
+type TrafficKind = "sedan" | "van" | "minibus" | "rickshaw";
 
 interface TrafficVehicle {
   homeLane: number;
@@ -25,7 +28,9 @@ interface RoadsideObject {
 
 const ROAD_WIDTH = 16;
 const ROAD_SEGMENT_LENGTH = 24;
-const ROAD_SEGMENT_COUNT = 20;
+// Road kept behind the bus so the mirror never shows traffic on grass.
+const ROAD_BEHIND = 120;
+const ROAD_SEGMENT_COUNT = 25;
 const ROAD_TOTAL_LENGTH = ROAD_SEGMENT_LENGTH * ROAD_SEGMENT_COUNT;
 const PLAYER_LANE_OFFSET = -2.35;
 const PLAYER_CAMERA_Z = 5.35;
@@ -48,6 +53,8 @@ export class BusDrivingScene extends BaseThreeGameScene {
   private frame = 0;
   private points = 0;
   private menu?: GameMenu;
+  private weather?: Weather;
+  private bridge?: Bridge;
   private foliage: THREE.MeshStandardMaterial[] = [];
   private facades: THREE.MeshStandardMaterial[] = [];
   private brake = 0;
@@ -175,6 +182,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
       new THREE.SphereGeometry(420, 32, 20),
       new THREE.MeshBasicMaterial({
         map: this.skyTexture,
+        fog: false,
         side: THREE.BackSide,
         depthWrite: false,
       }),
@@ -233,12 +241,63 @@ export class BusDrivingScene extends BaseThreeGameScene {
     this.createRoad();
     this.createRoadside();
     this.createTraffic();
+    this.bridge = new Bridge(this.scene);
+    this.moveBridge(0);
     this.cockpit = new BusCockpit(this.camera);
-    this.mirrorTarget = new THREE.WebGLRenderTarget(256, 288);
+    this.mirrorTarget = new THREE.WebGLRenderTarget(256, 488);
     this.cockpit.addMirror(this.mirrorTarget.texture);
+    this.weather = new Weather(this.scene, this.camera as THREE.PerspectiveCamera, this.cockpit, {
+      sky: this.skyTexture, road: this.asphaltTexture,
+    });
     this.cockpit.update(1, 0, 0, 0);
+    this.watchSession();
 
     this.camera.position.x = this.roadCenterAt(PLAYER_CAMERA_Z) + this.busLaneOffset;
+  }
+
+  private unwatch?: () => void;
+
+  // The frame loop stops at game over and pause, so sound is switched here.
+  // Keyboard focus goes back to the game after mouse clicks.
+  private watchSession(): void {
+    const host = this.renderer.domElement.parentElement;
+    const focus = () => window.setTimeout(() => {
+      if (this.sdk.state.is("running") && !this.menu?.isOpen()) host?.focus({ preventScroll: true });
+    });
+    const off = this.sdk.events.on("state-change", ({ current }) => {
+      if (current === "running") {
+        this.menu?.wake();
+        focus();
+      } else {
+        this.menu?.silence();
+        this.weather?.mute();
+      }
+    });
+    host?.addEventListener("pointerup", focus);
+    this.unwatch = () => {
+      off();
+      host?.removeEventListener("pointerup", focus);
+    };
+  }
+
+  // Moves the bridge and shows what belongs to the city, the desert and the river.
+  private moveBridge(travel: number): void {
+    this.bridge?.update(travel, (z) => this.roadCenterAt(z), (z) => this.roadHeadingAt(z));
+    for (const item of this.roadside) {
+      const z = item.group.position.z;
+      const desert = isDesert(this.along(z));
+      const kind = item.group.userData.scenery;
+      const wrongPlace = kind === "palm" ? !desert : desert && (kind === "tree" || kind === "building");
+      item.group.visible = !wrongPlace && !this.bridge?.covers(z);
+    }
+    for (const segment of this.roadSegments) {
+      const sand = segment.getObjectByName("sand");
+      if (sand) sand.visible = isDesert(this.along(segment.position.z));
+    }
+    const farDesert = isDesert(this.along(-300));
+    this.ground.forEach((mesh, i) => {
+      mesh.material = farDesert ? this.sandMaterial() : this.greens[i];
+    });
   }
 
   private createGround(): void {
@@ -253,6 +312,8 @@ export class BusDrivingScene extends BaseThreeGameScene {
     ground.position.set(0, -0.34, -170);
     ground.receiveShadow = true;
     this.scene.add(ground);
+    this.ground.push(ground);
+    this.greens.push(ground.material);
 
     // Soft distant tree line and low terrain silhouettes.
     for (let i = 0; i < 9; i += 1) {
@@ -264,6 +325,8 @@ export class BusDrivingScene extends BaseThreeGameScene {
       hill.position.set(-110 + i * 28, -2, -245 - (i % 3) * 20);
       hill.receiveShadow = true;
       this.scene.add(hill);
+      this.ground.push(hill);
+      this.greens.push(hill.material as THREE.Material);
     }
   }
 
@@ -279,6 +342,31 @@ export class BusDrivingScene extends BaseThreeGameScene {
     const before = this.roadCenterAt(z - 1);
     const after = this.roadCenterAt(z + 1);
     return Math.atan2(after - before, 2);
+  }
+
+  private sand?: THREE.MeshStandardMaterial;
+  private sandPlane?: THREE.PlaneGeometry;
+  private ground: THREE.Mesh[] = []; // the far ground and hills
+  private greens: THREE.Material[] = [];
+
+  // Road distance of a point at depth z.
+  private along(z: number): number {
+    return this.distance + PLAYER_CAMERA_Z - z;
+  }
+
+  private sandMaterial(): THREE.MeshStandardMaterial {
+    this.sand ??= new THREE.MeshStandardMaterial({
+      roughness: 1,
+      map: this.canvasTexture(256, 256, (ctx) => {
+        ctx.fillStyle = "#d8b575";
+        ctx.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 5000; i += 1) {
+          ctx.fillStyle = Math.random() < 0.5 ? "#c59f60" : "#e7ca8f";
+          ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 1);
+        }
+      }, 60, 4),
+    });
+    return this.sand;
   }
 
   private createRoadSegment(index: number): THREE.Group {
@@ -370,7 +458,16 @@ export class BusDrivingScene extends BaseThreeGameScene {
       segment.add(marker);
     }
 
-    segment.position.z = 12 - index * ROAD_SEGMENT_LENGTH;
+    this.sandPlane ??= new THREE.PlaneGeometry(420, ROAD_SEGMENT_LENGTH + 1);
+    const sand = new THREE.Mesh(this.sandPlane, this.sandMaterial());
+    sand.name = "sand";
+    sand.rotation.x = -Math.PI / 2;
+    sand.position.y = -0.2;
+    sand.receiveShadow = true;
+    sand.visible = false;
+    segment.add(sand);
+
+    segment.position.z = 12 + ROAD_BEHIND - index * ROAD_SEGMENT_LENGTH;
     return segment;
   }
 
@@ -384,7 +481,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
     }
   }
 
-  private createTree(): THREE.Group {
+  private createTree(kind?: number): THREE.Group {
     // [width / height of the cropped picture, height in metres]
     const shapes = [[0.93, 0.79, 0.86, 1.65, 0.54], [7, 6.5, 6, 5.5, 9]];
     if (!this.foliage.length) {
@@ -394,7 +491,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
         }));
       }
     }
-    const index = Math.floor(Math.random() * 5);
+    const index = kind ?? Math.floor(Math.random() * 5);
     const height = shapes[1][index] * (0.85 + Math.random() * 0.3);
     const tree = new THREE.Group();
     for (let k = 0; k < 2; k += 1) {
@@ -517,12 +614,25 @@ export class BusDrivingScene extends BaseThreeGameScene {
       const z = -18 - i * 13.5;
       group.position.set(this.roadCenterAt(z) + offset, 0, z);
       this.scene.add(group);
+      group.userData.scenery = "tree";
+      this.roadside.push({ group, sideOffset: offset, initialZ: z });
+    }
+
+    // A few coconut palms, shown only in the desert.
+    for (let i = 0; i < 6; i += 1) {
+      const group = this.createTree(4);
+      const offset = (i % 2 === 0 ? -1 : 1) * (12 + (i % 3) * 2);
+      const z = -30 - i * 92;
+      group.userData.scenery = "palm";
+      group.position.set(this.roadCenterAt(z) + offset, 0, z);
+      this.scene.add(group);
       this.roadside.push({ group, sideOffset: offset, initialZ: z });
     }
 
     for (let i = 0; i < 16; i += 1) {
       const side = i % 2 === 0 ? 1 : -1;
       const group = this.createBuilding(i);
+      group.userData.scenery = "building";
       const offset = side * (24 + (i % 4) * 4.5);
       const z = -34 - i * 25;
       group.position.set(this.roadCenterAt(z) + offset, 0, z);
@@ -556,7 +666,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
   }
 
   private addTrafficForScore(): void {
-    const wanted = 5 + Math.min(9, Math.floor(this.points / 600));
+    const wanted = 7 + Math.min(9, Math.floor(this.points / 600));
     if (this.traffic.length >= wanted) return;
     const lane = [-6.3, -2.35, 2.35, 6.3][Math.floor(Math.random() * 4)];
     const z = PLAYER_CAMERA_Z - 190 - Math.random() * 90;
@@ -586,6 +696,8 @@ export class BusDrivingScene extends BaseThreeGameScene {
       { lane: PLAYER_LANE_OFFSET, direction: "same", z: -255, speed: 10, kind: "minibus", color: 0x347f72 },
       { lane: 2.35, direction: "same", z: 30, speed: 14, kind: "sedan", color: 0x3e79a7 },
       { lane: 2.35, direction: "same", z: 72, speed: 17, kind: "van", color: 0xd7b34f },
+      { kind: "rickshaw" as const, color: 0, lane: -6.3, direction: "same" as const, z: -30, speed: 3 },
+      { kind: "rickshaw" as const, color: 0, lane: 6.3, direction: "same" as const, z: -140, speed: 2.5 },
     ];
 
     specs.forEach((spec) => {
@@ -615,6 +727,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
 
   public update(delta: number, input: { x: number; y: number }): void {
     this.menu?.update(this.renderer.domElement, this.speed, this.points);
+    this.weather?.setAudible(!this.finished && !this.menu?.paused && this.menu?.sound !== false);
     if (this.finished || this.menu?.paused) return;
 
     const dt = Math.min(Math.max(delta, 0), 0.04);
@@ -652,7 +765,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
     // Scroll the road and keep every segment tangent to the same smooth curve.
     for (const segment of this.roadSegments) {
       segment.position.z += travel;
-      if (segment.position.z > 20) {
+      if (segment.position.z > 20 + ROAD_BEHIND) {
         segment.position.z -= ROAD_TOTAL_LENGTH;
       }
       segment.position.x = this.roadCenterAt(segment.position.z);
@@ -671,6 +784,13 @@ export class BusDrivingScene extends BaseThreeGameScene {
       vehicle.group.position.z += relativeSpeed * dt;
 
       const offset = vehicle.group.position.z - PLAYER_CAMERA_Z;
+      if (vehicle.kind === "rickshaw" && offset > 15 && this.speed > vehicle.cruiseSpeed) {
+        // Comes back after a random gap, in any of the four lanes.
+        vehicle.group.position.z = PLAYER_CAMERA_Z - 80 - Math.random() * 220;
+        vehicle.homeLane = [-6.3, -2.35, 2.35, 6.3][Math.floor(Math.random() * 4)];
+        vehicle.laneOffset = vehicle.homeLane;
+        vehicle.passed = false;
+      } else
       if (offset > 90 && this.speed > vehicle.cruiseSpeed) {
         // Left behind by the bus: reuse it far ahead.
         vehicle.group.position.z = PLAYER_CAMERA_Z - 180 - Math.random() * 125;
@@ -679,8 +799,23 @@ export class BusDrivingScene extends BaseThreeGameScene {
       } else if (offset < -260 && this.speed < vehicle.cruiseSpeed) {
         // Drove out of sight ahead: it comes back from behind in the overtaking lane.
         vehicle.group.position.z = PLAYER_CAMERA_Z + 35 + Math.random() * 60;
-        vehicle.laneOffset = 2.35;
+        vehicle.laneOffset = vehicle.kind === "rickshaw" ? vehicle.homeLane : 2.35;
         vehicle.passed = true;
+      }
+
+      // No rickshaws or auto rickshaws in the desert. They are switched while
+      // out of sight, so none appears or vanishes close to the bus.
+      const model = vehicle.group.userData.model;
+      if (model === "rickshaw" || model === "auto-rickshaw") {
+        const z = vehicle.group.position.z;
+        const ahead = PLAYER_CAMERA_Z - z;
+        if (ahead > 150 || ahead < -10) vehicle.group.visible = !isDesert(this.along(z), 170);
+        if (isDesert(this.along(z))) vehicle.group.visible = false;
+        if (!vehicle.group.visible) continue;
+      }
+
+      if (vehicle.kind === "rickshaw") {
+        vehicle.group.position.y = Math.abs(Math.sin(this.elapsed * 5)) * 0.025;
       }
 
       // A car behind waits instead of driving through the bus.
@@ -697,8 +832,12 @@ export class BusDrivingScene extends BaseThreeGameScene {
       // Keep a gap to the vehicle ahead in the same lane.
       for (const other of this.traffic) {
         const gap = vehicle.group.position.z - other.group.position.z;
-        if (other !== vehicle && other.laneOffset === vehicle.laneOffset && gap >= 0 && gap < 8) {
-          vehicle.group.position.z = other.group.position.z + 8;
+        if (other !== vehicle && other.group.visible && other.laneOffset === vehicle.laneOffset && gap >= 0 && gap < 8) {
+          if (other.kind === "rickshaw" && vehicle.kind !== "rickshaw" && vehicle.group.position.z < PLAYER_CAMERA_Z - 60) {
+            vehicle.laneOffset += vehicle.laneOffset > 0 ? -3.95 : 3.95;
+          } else {
+            vehicle.group.position.z = other.group.position.z + 8;
+          }
         }
       }
 
@@ -741,13 +880,15 @@ export class BusDrivingScene extends BaseThreeGameScene {
     // Trees, lamps, signs and buildings track the changing road direction.
     for (const item of this.roadside) {
       item.group.position.z += travel;
-      if (item.group.position.z > 28) {
-        item.group.position.z -= ROAD_TOTAL_LENGTH + 70;
+      if (item.group.position.z > ROAD_BEHIND) {
+        item.group.position.z -= 550;
       }
       item.group.position.x =
         this.roadCenterAt(item.group.position.z) + item.sideOffset;
       item.group.rotation.y = this.roadHeadingAt(item.group.position.z);
     }
+
+    this.moveBridge(travel);
 
     const roadX = this.roadCenterAt(PLAYER_CAMERA_Z);
     this.camera.position.x = THREE.MathUtils.damp(
@@ -769,11 +910,16 @@ export class BusDrivingScene extends BaseThreeGameScene {
     this.frame += 1;
     if (this.mirrorTarget && this.frame % 2 === 0) {
       this.mirrorCamera.position.set(this.camera.position.x - 1.8, 2.8, PLAYER_CAMERA_Z - 1);
-      this.mirrorCamera.lookAt(this.camera.position.x - 0.5, 1.4, PLAYER_CAMERA_Z + 28);
+      // Aim along the road, so it stays in view on bends.
+      const back = PLAYER_CAMERA_Z + 28;
+      const bend = this.roadCenterAt(back) - this.roadCenterAt(PLAYER_CAMERA_Z);
+      this.mirrorCamera.lookAt(this.camera.position.x - 0.5 + bend, 1.4, back);
       this.renderer.setRenderTarget(this.mirrorTarget);
       this.renderer.render(this.scene, this.mirrorCamera);
       this.renderer.setRenderTarget(null);
     }
+
+    this.weather?.update(dt, this.points, isDesert(this.along(PLAYER_CAMERA_Z), 250));
 
     if (travel > 0.02) {
       this.award(Math.max(1, Math.floor(travel * 0.12)));
@@ -787,7 +933,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
 
   public reset(): void {
     this.points = 0;
-    for (const extra of this.traffic.splice(5)) this.scene.remove(extra.group);
+    for (const extra of this.traffic.splice(7)) this.scene.remove(extra.group);
     this.speed = 0;
     this.steering = 0;
     this.lateralVelocity = 0;
@@ -805,14 +951,15 @@ export class BusDrivingScene extends BaseThreeGameScene {
     this.cockpit?.update(1, 0, 0, 0);
 
     this.roadSegments.forEach((segment, index) => {
-      segment.position.z = 12 - index * ROAD_SEGMENT_LENGTH;
+      segment.position.z = 12 + ROAD_BEHIND - index * ROAD_SEGMENT_LENGTH;
       segment.position.x = this.roadCenterAt(segment.position.z);
       segment.rotation.set(0, this.roadHeadingAt(segment.position.z), 0);
     });
 
-    const trafficStarts = [-68, -148, -255, 30, 72];
+    const trafficStarts = [-68, -148, -255, 30, 72, -30, -140];
     this.traffic.forEach((vehicle, index) => {
       vehicle.group.position.z = trafficStarts[index] ?? -140;
+      vehicle.group.visible = true;
       vehicle.laneOffset = vehicle.homeLane;
       vehicle.group.position.x =
         this.roadCenterAt(vehicle.group.position.z) + vehicle.laneOffset;
@@ -825,13 +972,17 @@ export class BusDrivingScene extends BaseThreeGameScene {
         this.roadCenterAt(item.group.position.z) + item.sideOffset;
       item.group.rotation.y = this.roadHeadingAt(item.group.position.z);
     });
+      this.bridge?.reset();
+    this.moveBridge(0);
   }
 
   protected destroyGame(): void {
     this.finished = true;
+    this.unwatch?.();
     this.traffic = [];
     this.roadside = [];
     this.roadSegments = [];
+    this.weather?.dispose();
     this.cockpit?.dispose();
     clearModelCache();
     this.menu?.dispose();

@@ -1,6 +1,6 @@
 // Clickable dashboard: radio (your own audio files), volume, AC and horn.
 // Put songs in public/games/bus-driving-3d/music/ and list them in playlist.json.
-export const switches = { wiper: true };
+export const switches = { wiper: false, clean: false };
 // Positions are percentages of the cockpit photo, so controls sit on the real instruments.
 const CSS = `
 .bm{container-type:size}
@@ -106,6 +106,7 @@ export class DashboardControls {
       wiper.classList.toggle("on", switches.wiper);
     });
     wiper.classList.toggle("on", switches.wiper);
+    spot("f", "✦", "Clean all glass", [25.2, 67.8, 1.9, 4.9], () => (switches.clean = true));
 
     const horn = spot("h", "", "Horn", [39.8, 77.5, 12, 18], () => {}, true);
     horn.onclick = null;
