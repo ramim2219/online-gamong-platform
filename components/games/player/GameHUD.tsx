@@ -92,7 +92,7 @@ export default function GameHUD({
               aria-hidden="true"
               className="h-full w-full"
               style={{
-                background: `url(/games/snake/ui/buttons/sound_${soundEnabled ? "on" : "off"}.png) center/contain no-repeat`,
+                background: `url(/games/snake/ui/buttons/sound_${soundEnabled ? "on" : "off"}-step8.webp) center/contain no-repeat`,
               }}
             />
           ) : soundEnabled ? (
@@ -114,7 +114,7 @@ export default function GameHUD({
               aria-hidden="true"
               className="h-full w-full"
               style={{
-                background: `url(/games/snake/ui/buttons/${isRunning ? "pause" : "resume"}.png) center/contain no-repeat`,
+                background: `url(/games/snake/ui/buttons/${isRunning ? "pause" : "resume"}-step8.webp) center/contain no-repeat`,
               }}
             />
           ) : isRunning ? (
@@ -137,7 +137,7 @@ export default function GameHUD({
                 aria-hidden="true"
                 className="h-full w-full"
                 style={{
-                  background: "url(/games/snake/ui/buttons/restart.png) center/contain no-repeat",
+                  background: "url(/games/snake/ui/buttons/restart-step8.webp) center/contain no-repeat",
                 }}
               />
             ) : (

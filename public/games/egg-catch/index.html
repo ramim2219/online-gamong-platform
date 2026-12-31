@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Egg Catch</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#142b1c}body{display:grid;place-items:center}canvas{width:min(100vw,177.7778vh);height:min(100vh,56.25vw);display:block;touch-action:none;outline:none}</style></head><body><canvas width="1920" height="1080" tabindex="0" aria-label="Egg Catch. Use arrows or pointer to play."></canvas><script>
+'use strict';
+const c=document.querySelector('canvas'),g=c.getContext('2d'),W=1920,H=1080;
+const names='background_game tree_banyan basket hen_idle hen_laying egg_normal egg_golden egg_steel egg_broken poop splat_egg splat_poop heart_full heart_empty score_panel btn_pause menu_bg logo btn_play btn_resume btn_highscore btn_howtoplay btn_about btn_sound_on btn_sound_off board_howtoplay board_about board_highscore board_pause board_gameover btn_close btn_restart btn_home'.split(' '), sheets={hen_idle:4,hen_laying:6,egg_golden:6,splat_egg:5,splat_poop:4,basket_catch:4,heart_break:5}, images={};
+// Step 3: load menu art first; request gameplay and info artwork only when needed.
+const staticNames=new Set(names),assetPromises={};
+const gameAssets='background_game tree_banyan basket hen_idle hen_laying egg_normal egg_golden egg_steel egg_broken poop splat_egg splat_poop heart_full heart_empty score_panel btn_pause'.split(' ');
+function requestAsset(n,retry=false){
+  if(retry&&images[n]&&images[n].complete&&!ready(images[n])){
+    delete images[n];delete assetPromises[n];
+  }
+  if(images[n])return images[n];
+  const i=new Image();
+  images[n]=i;
+  assetPromises[n]=new Promise(resolve=>{
+    i.onload=i.onerror=()=>resolve(i);
+  });
+  i.src='assets/'+n+'.png';
+  return i;
+}
+function waitForAsset(n){requestAsset(n,true);return assetPromises[n];}
+function preloadGameExtras(){
+  for(const n of Object.keys(sheets))requestAsset(n+'_sheet');
+  // Pause and game-over boards start downloading only after Play.
+  for(const n of ['board_pause','board_gameover','btn_restart','btn_home'])requestAsset(n);
+}
+let loadTicket=0,loadingMessage='';
+async function prepareGameAssets(ticket){
+  let timer;
+  try {
+    await Promise.race([
+      Promise.all(gameAssets.map(waitForAsset)),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Loading timed out.')),15000);})
+    ]);
+    if(ticket!==loadTicket||mode!=='loading')return false;
+    if(!gameAssets.every(n=>ready(images[n])))throw new Error('Some game images could not load.');
+    // Optional sheets never delay gameplay; static artwork remains available.
+    preloadGameExtras();
+    return true;
+  }catch(error){
+    if(ticket===loadTicket&&mode==='loading'){
+      loadingMessage=error instanceof Error?error.message:'Unable to load game images.';
+      setMode('load-error');
+    }
+    return false;
+  }finally{clearTimeout(timer);}
+}
+const video=document.createElement('video');video.src='assets/menu_loop.mp4';video.loop=true;video.muted=true;video.playsInline=true;
+const ready=i=>i&&i.complete&&i.naturalWidth>0;
+function art(n,x,y,w,h,age=0,fit=true){let i=images[n]||(staticNames.has(n)?requestAsset(n):undefined),s=images[n+'_sheet'],frames=sheets[n],sx=0,sw;if(ready(s)&&frames){i=s;sw=i.naturalWidth/frames;sx=Math.floor(age*12)%frames*sw;}else if(!ready(i))return;sw=sw||i.naturalWidth;let sh=i.naturalHeight;if(fit){let k=Math.min(w/sw,h/sh);x+=(w-sw*k)/2;y+=(h-sh*k)/2;w=sw*k;h=sh*k;}g.drawImage(i,sx,0,sw,sh,x,y,w,h);}
+function text(t,x,y,size=42,color='#fff4d0'){g.font=`900 ${size}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='#593014';g.lineWidth=5;g.strokeText(t,x,y);g.fillStyle=color;g.fillText(t,x,y);}
+function load(k,d){try{return JSON.parse(localStorage.getItem('egg-catch:'+k))??d}catch{return d}}function save(k,v){try{localStorage.setItem('egg-catch:'+k,JSON.stringify(v))}catch{}}
+let scores=load('scores',[]);if(!Array.isArray(scores))scores=[];scores=scores.filter(Number.isFinite).sort((a,b)=>b-a).slice(0,5);let sound=load('sound',true),audio,musicAt=0,note=0;
+function unlock(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch{} if(video.paused)video.play().catch(()=>{});}
+function tone(f,d=.12,type='sine',v=.08,delay=0,end=f){if(!sound||!audio||audio.state!=='running')return;let o=audio.createOscillator(),a=audio.createGain(),t=audio.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+d);a.gain.setValueAtTime(.001,t);a.gain.exponentialRampToValueAtTime(v,t+.015);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(audio.destination);o.start(t);o.stop(t+d+.02);}
+const fx={cluck:[420,180],lay:[500,750],normal:[660,880],steel:[440,1100],golden:[880,1500],smash:[180,45],poop:[130,35],lost:[350,80],over:[330,65],best:[900,1600],move:[420,480],click:[520,650]};function sfx(n){let [a,b]=fx[n]||fx.click;tone(a,.15,['smash','poop','lost'].includes(n)?'triangle':'sine',.09,0,b);if(n==='golden'||n==='best')tone(b,.22,'sine',.07,.1,b*1.2);}
+let mode='menu',run=null,sel=0,buttons=[],keys=new Set(),clock=0,boardAt=0,clickAt=-9,clickId='',last=performance.now(),drag=false;
+const hens=[590,850,1110,1370,1630], branchY=455,dropY=475,catchY=875,ground=1020;
+const tiers=[{min:0,time:3,interval:1.5,p:[5,10,10,5]},{min:30,time:2.6,interval:1.2,p:[7,10,15,10]},{min:80,time:2.2,interval:.9,p:[8,12,18,12]},{min:150,time:1.8,interval:.7,p:[10,12,20,15]}];
+function tier(){return tiers.reduce((a,b)=>run.score>=b.min?b:a)}
+function setMode(m){mode=m;sel=0;buttons=[];boardAt=clock;keys.clear();drag=false;}
+function beginRun(){run={score:0,lives:3,broken:0,x:960,items:[],pending:[],effects:[],next:.65,shake:0,catch:0,heart:0};setMode(document.hidden||!document.hasFocus()?'pause':'play');}
+async function start(){
+  if(mode==='loading')return;
+  if(gameAssets.every(n=>ready(images[n]))){
+    preloadGameExtras();
+    beginRun();return;
+  }
+  const ticket=++loadTicket;
+  setMode('loading');
+  if(await prepareGameAssets(ticket)&&ticket===loadTicket&&mode==='loading')beginRun();
+}
+function pause(){if(mode==='play')setMode('pause');}function resume(){if(run&&run.lives>0)setMode('play');}function home(){setMode('menu');}
+function lose(){run.lives--;run.shake=.45;run.heart=.42;sfx('lost');if(run.lives===0){const best=scores[0]||0;scores=[...scores,run.score].sort((a,b)=>b-a).slice(0,5);save('scores',scores);sfx('over');if(run.score>best)sfx('best');setMode('over');}}
+function type(){let r=Math.random()*100;for(let i=0;i<4;i++){r-=tier().p[i];if(r<0)return ['golden','steel','broken','poop'][i];}return 'normal';}
+function update(dt){if(mode!=='play')return;let r=run;r.shake=Math.max(0,r.shake-dt);r.catch=Math.max(0,r.catch-dt);r.heart=Math.max(0,r.heart-dt);r.x=Math.max(125,Math.min(W-125,r.x+((keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0))*1050*dt));r.next-=dt;if(r.next<=0){let available=hens.map((_,i)=>i).filter(i=>!r.pending.some(p=>p.i===i));let i=available[Math.floor(Math.random()*available.length)];if(i!==undefined){r.pending.push({i,t:.5});sfx('cluck');}r.next+=tier().interval;}
+for(const p of r.pending){p.t-=dt;if(p.t<=0){r.items.push({x:hens[p.i],y:dropY,age:0,speed:(ground-dropY)/tier().time,type:type(),rot:(Math.random()-.5)*.8,checked:false});sfx('lay');}}r.pending=r.pending.filter(p=>p.t>0);
+for(const o of r.items){if(mode!=='play')break;let prev=o.y;o.y+=o.speed*dt;o.age+=dt;if(!o.checked&&prev<=catchY&&o.y>=catchY){o.checked=true;if(Math.abs(o.x-r.x)<118){o.dead=true;r.catch=.3;let points={normal:1,steel:3,golden:5}[o.type];if(points){r.score+=points;r.effects.push({x:o.x,y:catchY-50,t:.8,max:.8,label:'+'+points});sfx(o.type);}else if(o.type==='poop'){sfx('poop');lose();}else{sfx('smash');if(++r.broken===3){r.broken=0;lose();}}}}if(!o.dead&&o.y>=ground){o.dead=true;r.effects.push({x:o.x,y:ground,t:.5,max:.5,img:o.type==='steel'?'egg_steel':o.type==='poop'?'splat_poop':'splat_egg'});if(o.type!=='steel')sfx(o.type==='poop'?'poop':'smash');}}
+r.items=r.items.filter(o=>!o.dead);for(const e of r.effects)e.t-=dt;r.effects=r.effects.filter(e=>e.t>0);}
+function scene(){let r=run;g.save();if(r.shake>0&&mode==='play')g.translate((Math.random()-.5)*22*r.shake/.45,(Math.random()-.5)*15*r.shake/.45);art('background_game',0,0,W,H,0,false);art('tree_banyan',0,0,W,H,0,false);hens.forEach((x,i)=>{let p=r.pending.find(p=>p.i===i);art(p?'hen_laying':'hen_idle',x-100,branchY-178,200,190,p?.t? .5-p.t:clock);});for(const o of r.items){g.save();g.translate(o.x,o.y);g.rotate(Math.sin(o.age*4)*o.rot);art(o.type==='poop'?'poop':'egg_'+o.type,-40,-49,80,98,o.age);g.restore();}for(const e of r.effects){g.save();g.globalAlpha=Math.min(1,e.t/e.max*2);if(e.label)text(e.label,e.x,e.y-(e.max-e.t)*130,66,'#ffe765');else art(e.img,e.x-62,e.y-40,124,80,e.max-e.t);g.restore();}art(r.catch>0&&ready(images.basket_catch_sheet)?'basket_catch':'basket',r.x-145,catchY-12,290,185,.3-r.catch);g.restore();art('score_panel',32,25,320,125);text('SCORE  '+r.score,192,87,42);for(let i=0;i<3;i++){let n=i<r.lives?'heart_full':'heart_empty';if(i===r.lives&&r.heart>0&&ready(images.heart_break_sheet))n='heart_break';art(n,820+i*100,20,82,82,.42-r.heart);}text('Broken '+r.broken+'/3',960,133,38);if(r.shake>0){g.fillStyle=`rgba(255,0,0,${r.shake*.38})`;g.fillRect(0,0,W,H);}}
+function button(id,img,x,y,w,h,action,disabled=false){let b={id,img,x,y,w,h,action,disabled};buttons.push(b);let selected=buttons.length-1===sel&&!disabled;g.save();g.globalAlpha=disabled?.38:1;let scale=(selected?1.07:1)*(clickId===id&&clock-clickAt<.17? .92+.08*(clock-clickAt)/.17:1);g.translate(x+w/2,y+h/2);g.scale(scale,scale);if(selected){g.shadowColor='#ffe36a';g.shadowBlur=30;}art(img,-w/2,-h/2,w,h);g.restore();}
+function menu(){if(video.readyState>=2)g.drawImage(video,0,0,W,H);else art('menu_bg',0,0,W,H,0,false);art('logo',1120,15,680,360);let opts=[['play','btn_play',start],['resume','btn_resume',resume,!run||run.lives===0],['high','btn_highscore',()=>setMode('high')],['how','btn_howtoplay',()=>setMode('how')],['about','btn_about',()=>setMode('about')],['sound',sound?'btn_sound_on':'btn_sound_off',()=>{sound=!sound;save('sound',sound);if(!sound&&audio)audio.suspend();else unlock();}]];opts.forEach((b,i)=>button(b[0],b[1],1260,355+i*112,400,104,b[2],b[3]));}
+function overlay(){g.fillStyle='#18201099';g.fillRect(0,0,W,H);let t=Math.min(1,(clock-boardAt)/.23),s=.9+.1*t;g.save();g.translate(960,540);g.scale(s,s);g.translate(-960,-540);if(mode==='how'||mode==='about'||mode==='high'){let n=mode==='how'?'board_howtoplay':mode==='about'?'board_about':'board_highscore';art(n,590,70,740,940);if(mode==='how'){['Move the basket to catch eggs.','Normal +1 • Steel +3 • Golden +5','You start with 3 lives.','3 broken eggs cost 1 life.','Poop costs 1 life.','Missed items have no penalty.'].forEach((v,i)=>text(v,960,395+i*65,31,'#fff0c8'));}else if(mode==='about'){text('Egg Catch',960,480,52);text('A fun farm egg-catching game.',960,560,31);}else{for(let i=0;i<5;i++)text(`${i+1}.     ${scores[i]??'—'}`,960,410+i*105,42);}g.restore();button('close','btn_close',1250,100,95,95,home);return;}
+art(mode==='pause'?'board_pause':'board_gameover',570,95,780,870);text(mode==='pause'?'PAUSED':'GAME OVER',960,490,65);text('Score: '+run.score,960,575,48);if(mode==='over')text('Best: '+(scores[0]||0),960,635,42);g.restore();if(mode==='pause')button('resume','btn_resume',790,630,340,120,resume);button('restart','btn_restart',800,770,125,125,start);button('home','btn_home',995,770,125,125,home);}
+function render(){buttons=[];g.fillStyle='#89b66a';g.fillRect(0,0,W,H);if(mode==='loading'||mode==='load-error'){
+  menu();buttons=[];
+  g.fillStyle='#182010cc';g.fillRect(0,0,W,H);
+  if(mode==='loading'){
+    const loaded=gameAssets.filter(n=>ready(images[n])).length;
+    text('Loading Game...',960,450,64);
+    text(loaded+' / '+gameAssets.length,960,530,42);
+    g.fillStyle='#ffffff44';g.fillRect(620,590,680,22);
+    g.fillStyle='#ffe765';g.fillRect(620,590,680*loaded/gameAssets.length,22);
+  }else{
+    text(loadingMessage,960,475,42);
+    text('Retry or return to the menu',960,550,32);
+    button('restart','btn_restart',800,640,125,125,start);
+    button('home','btn_home',995,640,125,125,home);
+  }
+  return;
+}if(['play','pause','over'].includes(mode)){scene();if(mode==='play')button('pause','btn_pause',1760,28,125,125,pause);else overlay();}else{menu();if(mode!=='menu'){buttons=[];overlay();}}if(sel>=buttons.length||buttons[sel]?.disabled)sel=Math.max(0,buttons.findIndex(b=>!b.disabled));}
+function activate(b){if(!b||b.disabled)return;unlock();clickId=b.id;clickAt=clock;sfx('click');b.action();}
+function pos(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};function hit(x,y){return buttons.findIndex(b=>!b.disabled&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)}function moveBasket(x){run.x=Math.max(125,Math.min(W-125,x));}
+c.addEventListener('pointermove',e=>{let [x,y]=pos(e),i=hit(x,y);if(i>=0){if(sel!==i)sfx('move');sel=i;}else if(mode==='play'&&(e.pointerType==='mouse'||drag))moveBasket(x);c.style.cursor=i>=0?'pointer':'default';});c.addEventListener('pointerdown',e=>{e.preventDefault();c.focus();unlock();let [x,y]=pos(e),i=hit(x,y);if(i>=0){sel=i;activate(buttons[i]);}else if(mode==='play'){drag=true;c.setPointerCapture(e.pointerId);moveBasket(x);}});for(const n of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(n,()=>drag=false);
+window.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','Escape','p','P'].includes(e.key))return;e.preventDefault();unlock();if(e.key==='Escape'||e.key.toLowerCase()==='p'){if(e.repeat)return;if(mode==='play')pause();else if(mode==='pause')resume();else if(['high','how','about','loading','load-error'].includes(mode)&&e.key==='Escape'){loadTicket++;home();}return;}if(mode==='play'){keys.add(e.key);return;}if(e.key==='ArrowUp'||e.key==='ArrowDown'){let d=e.key==='ArrowUp'?-1:1;for(let j=0;j<buttons.length;j++){sel=(sel+d+buttons.length)%buttons.length;if(!buttons[sel].disabled)break;}sfx('move');}if(e.key==='Enter'&&!e.repeat)activate(buttons[sel]);});window.addEventListener('keyup',e=>keys.delete(e.key));window.addEventListener('blur',()=>{keys.clear();pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();audio?.suspend();}});
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;update(dt);render();if(sound&&audio?.state==='running'&&!document.hidden&&mode!=='pause'&&mode!=='over'&&clock>=musicAt){let melody=mode==='play'?[262,330,392,330,294,349,440,349]:[196,247,294,392,294,247,220,294];tone(melody[note++%melody.length],.35,'sine',.025);musicAt=clock+.45;}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+</script></body></html>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import EggCatch from "@/games/2d/egg-catch/EggCatch";
 import NumberTilesLoader from "./player/NumberTilesLoader";
 
 import {
@@ -40,6 +41,8 @@ function GamePanelHeading({ game }: GamePlayerProps) {
 export default function GamePlayer({ game }: GamePlayerProps) {
   const isComingSoon = game.status === "coming-soon";
   const registryEntry = getGameRegistryEntry(game.id);
+
+  if (game.slug === "egg-catch" && game.status === "published") return <EggCatch />;
 
   if (game.slug === "number-tiles" && game.status === "published") {
     return (

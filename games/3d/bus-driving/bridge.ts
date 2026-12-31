@@ -5,12 +5,13 @@ const PIECE = 24;
 const COUNT = 12;
 const LENGTH = PIECE * COUNT;
 const FIRST = -70; // near end of the bridge when a game starts
-const REPEAT = 1100; // road between one bridge and the next
+const REPEAT = 4500; // road between one bridge and the next
 
 export class Bridge {
   private near = FIRST;
   private pieces: THREE.Group[] = [];
   private water: THREE.Mesh;
+  private skipped = false; // a bridge that would fall in the desert
 
   constructor(scene: THREE.Scene) {
     const paint = new THREE.MeshStandardMaterial({ color: 0xb5402c, roughness: 0.55, metalness: 0.35 });
@@ -53,24 +54,37 @@ export class Bridge {
 
   // True where the river is, so trees, lamps and buildings can be hidden.
   covers(z: number): boolean {
-    return z < this.near + 6 && z > this.near - LENGTH - 6;
+    return !this.skipped && z < this.near + 6 && z > this.near - LENGTH - 6;
   }
 
   reset(): void {
     this.near = FIRST;
+    this.skipped = false;
   }
 
-  update(travel: number, centerAt: (z: number) => number, headingAt: (z: number) => number): void {
+  // Depth of the far end while the bridge is in sight, otherwise null.
+  farEnd(): number | null {
+    return !this.skipped && this.near > -460 ? this.near - LENGTH : null;
+  }
+
+  update(
+    travel: number,
+    centerAt: (z: number) => number,
+    headingAt: (z: number) => number,
+    desertAt: (z: number) => boolean,
+  ): void {
     this.near += travel;
     if (this.near - LENGTH > 130) this.near -= LENGTH + REPEAT;
+    // Decided while still out of sight.
+    if (this.near < -460) this.skipped = desertAt(this.near);
     this.pieces.forEach((piece, i) => {
       const z = this.near - (i + 0.5) * PIECE;
       piece.position.set(centerAt(z), 0, z);
       piece.rotation.y = headingAt(z);
-      piece.visible = z > -460 && z < 160;
+      piece.visible = !this.skipped && z > -460 && z < 160;
     });
     // Just above the grass and below the road.
     this.water.position.set(0, -0.22, this.near - LENGTH / 2);
-    this.water.visible = this.near > -500;
+    this.water.visible = !this.skipped && this.near > -500;
   }
 }

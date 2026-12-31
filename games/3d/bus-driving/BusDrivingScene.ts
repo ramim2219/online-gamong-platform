@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { BaseThreeGameScene } from "@/engines/three";
 import { BusCockpit } from "./cockpit";
 import { Bridge } from "./bridge";
-import { isDesert } from "./desert";
+import { Desert } from "./desert";
 import { GameMenu } from "./gameMenu";
 import { Weather } from "./weather";
 import { clearModelCache, createModelVehicle, loadTexture } from "./models";
@@ -55,6 +55,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
   private menu?: GameMenu;
   private weather?: Weather;
   private bridge?: Bridge;
+  private desert = new Desert();
   private foliage: THREE.MeshStandardMaterial[] = [];
   private facades: THREE.MeshStandardMaterial[] = [];
   private brake = 0;
@@ -282,19 +283,26 @@ export class BusDrivingScene extends BaseThreeGameScene {
 
   // Moves the bridge and shows what belongs to the city, the desert and the river.
   private moveBridge(travel: number): void {
-    this.bridge?.update(travel, (z) => this.roadCenterAt(z), (z) => this.roadHeadingAt(z));
+    this.bridge?.update(
+      travel,
+      (z) => this.roadCenterAt(z),
+      (z) => this.roadHeadingAt(z),
+      (z) => this.desert.reaches(this.along(z)),
+    );
+    const far = this.bridge?.farEnd();
+    this.desert.update(this.points, this.distance, far == null ? 0 : this.along(far) + 40);
     for (const item of this.roadside) {
       const z = item.group.position.z;
-      const desert = isDesert(this.along(z));
+      const desert = this.desert.has(this.along(z));
       const kind = item.group.userData.scenery;
-      const wrongPlace = kind === "palm" ? !desert : desert && (kind === "tree" || kind === "building");
+      const wrongPlace = desert && (kind === "tree" || kind === "building");
       item.group.visible = !wrongPlace && !this.bridge?.covers(z);
     }
     for (const segment of this.roadSegments) {
       const sand = segment.getObjectByName("sand");
-      if (sand) sand.visible = isDesert(this.along(segment.position.z));
+      if (sand) sand.visible = this.desert.has(this.along(segment.position.z));
     }
-    const farDesert = isDesert(this.along(-300));
+    const farDesert = this.desert.has(this.along(-300));
     this.ground.forEach((mesh, i) => {
       mesh.material = farDesert ? this.sandMaterial() : this.greens[i];
     });
@@ -481,7 +489,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
     }
   }
 
-  private createTree(kind?: number): THREE.Group {
+  private createTree(): THREE.Group {
     // [width / height of the cropped picture, height in metres]
     const shapes = [[0.93, 0.79, 0.86, 1.65, 0.54], [7, 6.5, 6, 5.5, 9]];
     if (!this.foliage.length) {
@@ -491,7 +499,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
         }));
       }
     }
-    const index = kind ?? Math.floor(Math.random() * 5);
+    const index = Math.floor(Math.random() * 5);
     const height = shapes[1][index] * (0.85 + Math.random() * 0.3);
     const tree = new THREE.Group();
     for (let k = 0; k < 2; k += 1) {
@@ -615,17 +623,6 @@ export class BusDrivingScene extends BaseThreeGameScene {
       group.position.set(this.roadCenterAt(z) + offset, 0, z);
       this.scene.add(group);
       group.userData.scenery = "tree";
-      this.roadside.push({ group, sideOffset: offset, initialZ: z });
-    }
-
-    // A few coconut palms, shown only in the desert.
-    for (let i = 0; i < 6; i += 1) {
-      const group = this.createTree(4);
-      const offset = (i % 2 === 0 ? -1 : 1) * (12 + (i % 3) * 2);
-      const z = -30 - i * 92;
-      group.userData.scenery = "palm";
-      group.position.set(this.roadCenterAt(z) + offset, 0, z);
-      this.scene.add(group);
       this.roadside.push({ group, sideOffset: offset, initialZ: z });
     }
 
@@ -809,8 +806,8 @@ export class BusDrivingScene extends BaseThreeGameScene {
       if (model === "rickshaw" || model === "auto-rickshaw") {
         const z = vehicle.group.position.z;
         const ahead = PLAYER_CAMERA_Z - z;
-        if (ahead > 150 || ahead < -10) vehicle.group.visible = !isDesert(this.along(z), 170);
-        if (isDesert(this.along(z))) vehicle.group.visible = false;
+        if (ahead > 150 || ahead < -10) vehicle.group.visible = !this.desert.has(this.along(z), 170);
+        if (this.desert.has(this.along(z))) vehicle.group.visible = false;
         if (!vehicle.group.visible) continue;
       }
 
@@ -919,7 +916,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
       this.renderer.setRenderTarget(null);
     }
 
-    this.weather?.update(dt, this.points, isDesert(this.along(PLAYER_CAMERA_Z), 250));
+    this.weather?.update(dt, this.points, this.desert.has(this.along(PLAYER_CAMERA_Z), 250));
 
     if (travel > 0.02) {
       this.award(Math.max(1, Math.floor(travel * 0.12)));
@@ -973,6 +970,7 @@ export class BusDrivingScene extends BaseThreeGameScene {
       item.group.rotation.y = this.roadHeadingAt(item.group.position.z);
     });
       this.bridge?.reset();
+    this.desert.reset();
     this.moveBridge(0);
   }
 

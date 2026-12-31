@@ -78,7 +78,7 @@ class SnakeGame implements IGame {
     if (signal.aborted || this.disposed) return;
 
     for (const sound of SOUND_FILES) {
-      sdk.audio.registerSound(sound, `${ROOT}audio/sfx/${sound}.wav`, sound === "ui-click" ? 0.55 : 0.8);
+      sdk.audio.registerSound(sound, `${ROOT}audio/sfx/${sound}.mp3`, sound === "ui-click" ? 0.55 : 0.8);
     }
 
     this.canvas = document.createElement("canvas");

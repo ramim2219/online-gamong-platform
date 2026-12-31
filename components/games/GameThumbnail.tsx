@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 
 import type { Game } from "@/types/game";
 
@@ -10,6 +9,14 @@ import {
   gameArtwork,
   categoryArtwork,
 } from "@/constants/game-artwork";
+
+const responsiveThumbnails: Record<string, string> = {
+  "/games/bus-driving-3d/thumbnail.webp": "/games/bus-driving-3d/thumbnail-step8-360.webp 360w, /games/bus-driving-3d/thumbnail-step8-720.webp 720w, /games/bus-driving-3d/thumbnail.webp 960w",
+  "/games/color-sort-puzzle/thumbnail.webp": "/games/color-sort-puzzle/thumbnail-step8-360.webp 360w, /games/color-sort-puzzle/thumbnail-step8-720.webp 720w, /games/color-sort-puzzle/thumbnail.webp 960w",
+  "/games/egg-catch/assets/thumbnail.webp": "/games/egg-catch/assets/thumbnail-step8-360.webp 360w, /games/egg-catch/assets/thumbnail-step8-720.webp 720w, /games/egg-catch/assets/thumbnail.webp 960w",
+  "/games/number-tiles/thumbnail.webp": "/games/number-tiles/thumbnail-step8-360.webp 360w, /games/number-tiles/thumbnail.webp 512w",
+  "/games/snake/thumbnail.webp": "/games/snake/thumbnail-step8-360.webp 360w, /games/snake/thumbnail-step8-720.webp 720w, /games/snake/thumbnail.webp 960w"
+};
 
 interface GameThumbnailProps {
   game: Game;
@@ -45,14 +52,18 @@ function ThumbnailImage({
       </div>
 
       {showImage && (
-        <Image
+        // Static responsive variants avoid on-demand image conversion.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
           src={game.thumbnail}
+          srcSet={responsiveThumbnails[game.thumbnail]}
           alt={`${game.title} thumbnail`}
-          fill
-          unoptimized
+          loading="lazy"
+          decoding="async"
+          fetchPriority="low"
           sizes="(max-width: 359px) 100vw, (max-width: 767px) 50vw, (max-width: 1279px) 33vw, (max-width: 1535px) 25vw, 20vw"
           onError={() => setHasError(true)}
-          className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
         />
       )}
 

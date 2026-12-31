@@ -98,11 +98,23 @@ export default function NumberTiles() {
   }, []);
   useEffect(() => {
     if (!music || (screen !== "menu" && screen !== "playing") || settings) return;
-    const a = new Audio(ROOT + "audio/music/" + (screen === "menu" ? "menu" : "gameplay") + "-background-music.ogg");
-    a.loop = true; a.volume = .28;
-    const play = () => { void a.play().catch(() => { }); };
-    play(); window.addEventListener("pointerdown", play);
-    return () => { window.removeEventListener("pointerdown", play); a.pause(); a.removeAttribute("src"); a.load(); };
+    let a: HTMLAudioElement | null = null;
+    const play = () => {
+      if (!a) {
+        a = new Audio(ROOT + "audio/music/" + (screen === "menu" ? "menu" : "gameplay") + "-background-music.ogg");
+        a.loop = true; a.volume = .28;
+      }
+      void a.play().catch(() => { });
+    };
+    // Gameplay music still starts when entering the playing screen.
+    if (screen === "playing") play();
+    window.addEventListener("pointerdown", play);
+    window.addEventListener("keydown", play);
+    return () => {
+      window.removeEventListener("pointerdown", play);
+      window.removeEventListener("keydown", play);
+      if (a) { a.pause(); a.removeAttribute("src"); a.load(); }
+    };
   }, [screen, music, settings]);
   useEffect(() => {
     const pause = () => { if (screenRef.current === "playing") { screenRef.current = "paused"; setScreen("paused"); } };

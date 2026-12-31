@@ -1,6 +1,87 @@
 // Clickable dashboard: radio (your own audio files), volume, AC and horn.
 // Put songs in public/games/bus-driving-3d/music/ and list them in playlist.json.
 export const switches = { wiper: false, clean: false };
+export const handReach = { serial: 0, x: 0, y: 0, active: false };
+export const REACH_TRAVEL = 0.30;
+export const REACH_HOLD_END = 0.48;
+export const REACH_END = 0.85;
+
+type ReachRequest = { x: number; y: number; press: () => void; release: () => void };
+let activeReach: (ReachRequest & { serial: number; pressed: boolean; released: boolean }) | undefined;
+const waitingReaches: ReachRequest[] = [];
+
+function startNextReach() {
+  if (reachPaused || activeReach) return;
+  const next = waitingReaches.shift();
+  if (!next) return;
+  handReach.x = next.x;
+  handReach.y = next.y;
+  handReach.serial++;
+  handReach.active = true;
+  activeReach = { ...next, serial: handReach.serial, pressed: false, released: false };
+}
+
+function reach(x: number, y: number, press: () => void, release = () => {}) {
+  if (reachPaused) return;
+  // Bound rapid input so an accidental burst cannot queue a long stream of clicks.
+  if (waitingReaches.length >= 4) return;
+  waitingReaches.push({ x, y, press, release });
+  startNextReach();
+}
+
+// Called by the cockpit only after putting the fingertip on the target.
+export function pressReach(serial: number) {
+  const request = activeReach;
+  if (reachPaused || !request || request.serial !== serial || request.pressed) return;
+  request.pressed = true;
+  request.press();
+}
+
+export function releaseReach(serial: number) {
+  const request = activeReach;
+  if (!request || request.serial !== serial || !request.pressed || request.released) return;
+  request.released = true;
+  request.release();
+}
+
+export function finishReach(serial: number) {
+  if (!activeReach || activeReach.serial !== serial) return;
+  releaseReach(serial);
+  activeReach = undefined;
+  handReach.active = false;
+  startNextReach();
+}
+
+export function cancelReach() {
+  waitingReaches.length = 0;
+  if (activeReach) releaseReach(activeReach.serial);
+  activeReach = undefined;
+  handReach.active = false;
+  renderReachHand(null);
+}
+// DOM foreground layer: dashboard labels must never paint over the hand.
+type ReachPose = { side: number; x: number; y: number };
+let reachLayer: HTMLImageElement | undefined;
+let reachPaused = false;
+export function renderReachHand(pose: ReachPose | null) {
+  const img = reachLayer;
+  if (!img) return;
+  if (!pose || reachPaused) { img.style.display = "none"; return; }
+  const { side, x, y } = pose;
+  const tipX = side === 0 ? .817 : .207;
+  const tipY = .187;
+  // Minimum scale matches the grip hand; extra length keeps cut edges offscreen.
+  const size = Math.max(580, (1080 - y + 32) / .70);
+  const src = `/games/bus-driving-3d/hand_${side === 0 ? "left" : "right"}.png`;
+  if (img.getAttribute("src") !== src) img.src = src;
+  img.style.width = `${size / 19.2}%`;
+  img.style.height = `${size / 10.8}%`;
+  img.style.left = `${(x - tipX * size) / 19.2}%`;
+  img.style.top = `${(y - tipY * size) / 10.8}%`;
+  img.style.transformOrigin = `${tipX * 100}% ${tipY * 100}%`;
+  img.style.transform = `rotate(${side === 0 ? -12 : 12}deg)`;
+  img.style.display = "block";
+}
 // Positions are percentages of the cockpit photo, so controls sit on the real instruments.
 const CSS = `
 .bm{container-type:size}
@@ -8,7 +89,7 @@ const CSS = `
   border:0;border-radius:5px;font:700 max(8px,.75cqw) system-ui,sans-serif;min-width:0}
 .bm .dc.on{box-shadow:0 0 6px #ffb627}
 .bm .dc:hover{background:#ffffff22}
-.bm .dc:active,.bm .dc.tap{transform:scale(.9);background:#ffffff33}
+.bm .dc.horn:active,.bm .dc.tap{transform:scale(.9);background:#ffffff33}
 .bm .dc.round{border-radius:50%}
 .bm .dc.blink{animation:dc-blink .8s steps(1) infinite}
 @keyframes dc-blink{50%{background:#ff8a00}}
@@ -74,8 +155,15 @@ export class DashboardControls {
       const [left, top, width, height] = box;
       node.style.cssText = `left:${left}%;top:${top}%;width:${width}%;height:${height}%`;
       node.onclick = () => {
-        this.tick();
-        action();
+        if (this.paused) return;
+        // Open the silent Web Audio context during the real input gesture,
+        // but do not play the click or change any switch until contact.
+        if (!this.muted) this.context();
+        reach(left + width / 2, top + height / 2, () => {
+          node.classList.add("tap");
+          this.tick();
+          action();
+        }, () => node.classList.remove("tap"));
         node.blur();
       };
       node.addEventListener("pointerdown", (event) => event.stopPropagation());
@@ -109,6 +197,7 @@ export class DashboardControls {
     spot("f", "✦", "Clean all glass", [25.2, 67.8, 1.9, 4.9], () => (switches.clean = true));
 
     const horn = spot("h", "", "Horn", [39.8, 77.5, 12, 18], () => {}, true);
+    horn.classList.add("horn");
     horn.onclick = null;
     horn.onpointerdown = () => {
       this.tick();
@@ -121,9 +210,17 @@ export class DashboardControls {
     this.player.onerror = () => (this.show(`song${this.index + 1}.mp3 not found`));
     this.parts.push(style, ...smoke, this.screen);
     root.append(style, ...smoke);
+    const hand = el("img", "dc-reach-hand", root);
+    hand.alt = "";
+    hand.draggable = false;
+    hand.style.cssText = "position:absolute;display:none;pointer-events:none;z-index:1;max-width:none;max-height:none;object-fit:fill;";
+    reachLayer = hand;
+    reachPaused = false;
+    this.parts.push(hand);
+    for (const side of ["left", "right"]) { const preload = new Image(); preload.src = `/games/bus-driving-3d/hand_${side}.png`; }
     window.addEventListener("keydown", this.onKey);
     window.addEventListener("keyup", this.onKey);
-    window.addEventListener("blur", this.stopHorn);
+    window.addEventListener("blur", this.onBlur);
   }
 
   private onKey = (event: KeyboardEvent) => {
@@ -131,9 +228,10 @@ export class DashboardControls {
     const node = this.keys[key];
     if (!node || this.paused || event.ctrlKey || event.metaKey) return;
     const down = event.type === "keydown";
-    node.classList.toggle("tap", down);
     if (event.repeat) return;
     if (key === "h") {
+      // The horn is already on the wheel, so it remains immediate.
+      node.classList.toggle("tap", down);
       if (down) this.tick();
       this.setHorn(down);
     } else if (down) node.click();
@@ -155,7 +253,11 @@ export class DashboardControls {
     o.stop(audio.currentTime + 0.07);
   }
 
-  private stopHorn = () => this.setHorn(false);
+  private onBlur = () => {
+    this.keys.h?.classList.remove("tap");
+    this.setHorn(false);
+    cancelReach();
+  };
 
   private context() {
     if (!this.audio) {
@@ -200,9 +302,20 @@ export class DashboardControls {
     const list = this.songs.map((song, i) => {
       const node = row(`${i + 1}. ${song.name}`, i === this.index);
       node.onclick = () => {
-        this.tick();
-        this.index = i;
-        this.setPlaying(true, true);
+        if (this.paused) return;
+        if (!this.muted) this.context();
+        // Reach the chosen playlist row instead of a fixed point on the radio.
+        const root = this.screen.parentElement?.getBoundingClientRect();
+        const screen = this.screen.getBoundingClientRect();
+        const row = node.getBoundingClientRect();
+        const x = root?.width ? (row.left + row.width / 2 - root.left) / root.width * 100 : 70;
+        const centerY = (Math.max(row.top, screen.top) + Math.min(row.bottom, screen.bottom)) / 2;
+        const y = root?.height ? (centerY - root.top) / root.height * 100 : 61;
+        reach(x, y, () => {
+          this.tick();
+          this.index = i;
+          this.setPlaying(true, true);
+        });
       };
       return node;
     });
@@ -228,6 +341,11 @@ export class DashboardControls {
 
   setPaused(value: boolean) {
     this.paused = value;
+    reachPaused = value;
+    if (value) {
+      cancelReach();
+      this.keys.h?.classList.remove("tap");
+    }
     this.setHorn(false);
     if (value) {
       this.player.pause();
@@ -242,8 +360,9 @@ export class DashboardControls {
     this.setPaused(true);
     window.removeEventListener("keydown", this.onKey);
     window.removeEventListener("keyup", this.onKey);
-    window.removeEventListener("blur", this.stopHorn);
+    window.removeEventListener("blur", this.onBlur);
     void this.audio?.close();
     this.parts.forEach((part) => part.remove());
+    reachLayer = undefined;
   }
 }

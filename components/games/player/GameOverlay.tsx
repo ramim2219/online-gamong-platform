@@ -102,7 +102,7 @@ function ArtDecoration({
       style={{
         width: "min(82vw, 390px)",
         aspectRatio: "2.65 / 1",
-        backgroundImage: `url(/games/snake/ui/buttons/${file.replaceAll("-", "_")}.png)`,
+        backgroundImage: `url(/games/snake/ui/buttons/${file.replaceAll("-", "_")}-step8.webp)`,
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
         backgroundSize: "contain",
@@ -128,7 +128,7 @@ function ArtDisplay({
       style={{
         width: "min(42vw, 205px)",
         aspectRatio: "2.65 / 1",
-        backgroundImage: `url(/games/snake/ui/buttons/${file.replaceAll("-", "_")}.png)`,
+        backgroundImage: `url(/games/snake/ui/buttons/${file.replaceAll("-", "_")}-step8.webp)`,
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
         backgroundSize: "contain",
@@ -162,7 +162,7 @@ function ArtButton({
       style={{
         width,
         aspectRatio: "2.65 / 1",
-        backgroundImage: `url(/games/snake/ui/buttons/${file.replaceAll("-", "_")}.png)`,
+        backgroundImage: `url(/games/snake/ui/buttons/${file.replaceAll("-", "_")}-step8.webp)`,
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
         backgroundSize: "contain",
@@ -499,7 +499,7 @@ export default function GameOverlay({
       style={
         snakeTheme
           ? {
-              backgroundImage: `linear-gradient(#02061788,#020617aa),url(/games/snake/backgrounds/${background})`,
+              backgroundImage: `linear-gradient(#02061788,#020617aa),url(/games/snake/backgrounds/${gameOver ? background : "menu-background-step8.webp"})`,
               backgroundSize: "cover",
               backgroundPosition: "center",
             }

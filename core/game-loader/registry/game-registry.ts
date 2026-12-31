@@ -31,34 +31,6 @@ const registry: readonly GameRegistryEntry[] = [
       (await import("@/games/color-sort-puzzle")).createColorSortPuzzleGame,
   },
   {
-    id: "game-004",
-
-    slug: "rolling-ball-3d",
-
-    engine: "threejs",
-
-    config: {
-      durationSeconds: 90,
-
-      aspectRatio: 4 / 3,
-
-      inputMode: "joystick",
-
-      autoFullscreenOnMobile: true,
-
-      autoPauseOnBlur: true,
-    },
-
-    load: async () => {
-      const gameModule = await import(
-        "@/games/rolling-ball-3d"
-      );
-
-      return gameModule.createRollingBallGame;
-    },
-  },
-
-  {
     id: "game-008",
     slug: "bus-driving-3d",
     engine: "threejs",

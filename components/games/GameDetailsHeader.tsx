@@ -1,4 +1,3 @@
-
 import {
   Gamepad2,
   Clock3,
@@ -7,10 +6,7 @@ import {
 
 import type { Game } from "@/types/game";
 
-import {
-  gameArtwork,
-  categoryArtwork,
-} from "@/constants/game-artwork";
+import GameDetailsLogo from "./GameDetailsLogo";
 
 interface GameDetailsHeaderProps {
   game: Game;
@@ -19,21 +15,13 @@ interface GameDetailsHeaderProps {
 export default function GameDetailsHeader({
   game,
 }: GameDetailsHeaderProps) {
-  const artwork =
-    gameArtwork[game.slug] ??
-    categoryArtwork[game.category];
-
   return (
     <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-surface p-4 sm:gap-5 sm:p-6">
 
-      <div
-        aria-hidden="true"
-        className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br ${artwork.gradient}`}
-      >
-        <span className="text-4xl">
-          {artwork.emoji}
-        </span>
-      </div>
+      <GameDetailsLogo
+        key={`${game.slug}:${game.thumbnail}`}
+        game={game}
+      />
 
       <div className="min-w-0 flex-1">
         <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">

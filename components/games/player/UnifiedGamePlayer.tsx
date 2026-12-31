@@ -7,10 +7,8 @@ import {
   useRef,
 } from "react";
 
-import {
-  getGameRegistryEntry,
-  type GameRegistryEntry,
-} from "@/core/game-loader";
+import { getGameRegistryEntry } from "@/core/game-loader/registry/game-registry";
+import type { GameRegistryEntry } from "@/core/game-loader/types/game-loader.types";
 
 import { useGameSession } from "@/hooks/useGameSession";
 
@@ -180,17 +178,26 @@ function RegisteredGamePlayer({
 
   useEffect(() => {
     if (entry.slug !== "snake" || snapshot.state !== "idle" || !snapshot.soundEnabled) return;
-    const audio = new Audio("/games/snake/audio/sfx/background.ogg");
-    audio.loop = true;
-    audio.volume = .35;
-    const play = () => { void audio.play().catch(() => {}); };
-    play();
+    // Avoid fetching the large menu soundtrack before a user gesture.
+    let audio: HTMLAudioElement | null = null;
+    const play = () => {
+      if (!audio) {
+        audio = new Audio("/games/snake/audio/sfx/background.ogg");
+        audio.loop = true;
+        audio.volume = .35;
+      }
+      void audio.play().catch(() => {});
+    };
     window.addEventListener("pointerdown", play);
+    window.addEventListener("keydown", play);
     return () => {
       window.removeEventListener("pointerdown", play);
-      audio.pause();
-      audio.removeAttribute("src");
-      audio.load();
+      window.removeEventListener("keydown", play);
+      if (audio) {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+      }
     };
   }, [entry.slug, snapshot.state, snapshot.soundEnabled]);
 

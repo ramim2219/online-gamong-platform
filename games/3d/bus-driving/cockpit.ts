@@ -1,5 +1,8 @@
 import * as THREE from "three";
-import { switches } from "./dashboardControls";
+import {
+  switches, handReach, renderReachHand, pressReach, releaseReach, finishReach,
+  REACH_TRAVEL, REACH_HOLD_END, REACH_END,
+} from "./dashboardControls";
 
 // Photo cockpit with transparent windows, plus live speed and mirror on top.
 // Positions are in 1920x1080 screen coordinates.
@@ -12,6 +15,11 @@ export class BusCockpit {
   private shown = -1;
   private maps: THREE.Texture[] = [];
   private wheel!: THREE.Mesh;
+  private wheelMaps!: THREE.Texture[];
+  private reachSerial = handReach.serial;
+  private reachAge = 2;
+  private reachSide = 0;
+  private target = new THREE.Vector2();
   private rest!: Float32Array;
   private wipers: THREE.Group[] = [];
   private shaded: THREE.MeshBasicMaterial[] = [];
@@ -58,7 +66,8 @@ export class BusCockpit {
     }
 
     // Steering wheel and hands: a fine mesh that twists with the steering
-    this.wheel = this.add(load("wheel"), 250 * P, 500 * P, 1037 * P, 583 * P, 103);
+    this.wheelMaps = [load("wheel"), load("wheel_right_only"), load("wheel_left_only")];
+    this.wheel = this.add(this.wheelMaps[0], 250 * P, 500 * P, 1037 * P, 583 * P, 103);
     this.wheel.geometry.dispose();
     this.wheel.geometry = new THREE.PlaneGeometry(1037 * P * this.k, 583 * P * this.k, 80, 48);
     this.rest = new Float32Array(this.wheel.geometry.attributes.position.array);
@@ -149,6 +158,49 @@ export class BusCockpit {
     position.needsUpdate = true;
   }
 
+  private animateReach(dt: number, steering: number) {
+    if (handReach.active && this.reachSerial !== handReach.serial) {
+      this.reachSerial = handReach.serial;
+      this.reachSide = handReach.x < 46 ? 0 : 1;
+      this.target.set(handReach.x * 19.2, handReach.y * 10.8);
+      this.reachAge = 0;
+    }
+    // Never skip the contact pose or press/hold phase, even on a slow frame.
+    if (!handReach.active) this.reachAge = REACH_END;
+    else if (this.reachAge < REACH_TRAVEL)
+      this.reachAge = Math.min(REACH_TRAVEL, this.reachAge + Math.max(0, dt));
+    else if (this.reachAge < REACH_HOLD_END)
+      this.reachAge = Math.min(REACH_HOLD_END, this.reachAge + Math.max(0, dt));
+    else this.reachAge += Math.max(0, dt);
+    const active = handReach.active && this.reachAge < REACH_END;
+    const side = this.reachSide;
+    const material = this.wheel.material as THREE.MeshBasicMaterial;
+    const map = this.wheelMaps[active ? side + 1 : 0];
+    if (material.map !== map) { material.map = map; material.needsUpdate = true; }
+    if (!active) {
+      renderReachHand(null);
+      if (handReach.active) finishReach(this.reachSerial);
+      return;
+    }
+    const t = this.reachAge < REACH_TRAVEL ? this.reachAge / REACH_TRAVEL
+      : this.reachAge < REACH_HOLD_END ? 1
+      : 1 - (this.reachAge - REACH_HOLD_END) / (REACH_END - REACH_HOLD_END);
+    const ease = t * t * (3 - 2 * t);
+    const a = -steering * 0.3;
+    const gx = side === 0 ? 640 : 1110;
+    const gy = 830;
+    const dx = gx - 881, dy = gy - 913;
+    const startX = 881 + dx * Math.cos(a) + dy * Math.sin(a);
+    const startY = 913 - dx * Math.sin(a) + dy * Math.cos(a);
+    const x = THREE.MathUtils.lerp(startX, this.target.x, ease);
+    const y = THREE.MathUtils.lerp(startY, this.target.y, ease);
+    // Keep the fingertip fixed while the larger sleeve extends below the viewport.
+    renderReachHand({ side, x, y });
+    // The hand is now at the switch. Toggle its state and play the click once.
+    if (this.reachAge >= REACH_TRAVEL) pressReach(this.reachSerial);
+    if (this.reachAge >= REACH_HOLD_END) releaseReach(this.reachSerial);
+  }
+
   private drawDial(index: number, value: number, max: number) {
     const { canvas, texture } = this.dials[index];
     const c = canvas.getContext("2d");
@@ -173,6 +225,7 @@ export class BusCockpit {
 
   update(dt: number, _time: number, steering: number, speed: number, throttle = 0, brake = 0) {
     this.twist(-steering * 0.3);
+    this.animateReach(dt, steering);
     // The wipers finish their stroke and park when switched off.
     if (switches.wiper || this.sweep % (Math.PI * 2) > 0.15) this.sweep += dt * 3.2;
     else this.sweep = 0;
@@ -199,6 +252,7 @@ export class BusCockpit {
   }
 
   dispose() {
+    renderReachHand(null);
     this.photo.dispose();
     this.maps.forEach((map) => map.dispose());
     this.screenTexture.dispose();

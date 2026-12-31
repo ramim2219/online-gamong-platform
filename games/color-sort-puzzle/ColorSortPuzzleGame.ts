@@ -16,17 +16,17 @@ import {
 
 const ROOT = "/games/color-sort-puzzle";
 const SOUND_FILES = {
-  ambient: `${ROOT}/audio/music/color-sort-background.wav`,
-  button: `${ROOT}/audio/sfx/button-click.wav`,
-  hint: `${ROOT}/audio/sfx/hint.wav`,
-  invalid: `${ROOT}/audio/sfx/invalid-move.wav`,
-  level: `${ROOT}/audio/sfx/level-complete.wav`,
-  levelUp: `${ROOT}/audio/sfx/level-up.wav`,
-  pourComplete: `${ROOT}/audio/sfx/liquid-pour-complete.wav`,
-  pourStart: `${ROOT}/audio/sfx/liquid-pour-start.wav`,
-  select: `${ROOT}/audio/sfx/tube-select.wav`,
-  undo: `${ROOT}/audio/sfx/undo.wav`,
-  victory: `${ROOT}/audio/sfx/victory.wav`,
+  ambient: `${ROOT}/audio/music/color-sort-background.mp3`,
+  button: `${ROOT}/audio/sfx/button-click.mp3`,
+  hint: `${ROOT}/audio/sfx/hint.mp3`,
+  invalid: `${ROOT}/audio/sfx/invalid-move.mp3`,
+  level: `${ROOT}/audio/sfx/level-complete.mp3`,
+  levelUp: `${ROOT}/audio/sfx/level-up.mp3`,
+  pourComplete: `${ROOT}/audio/sfx/liquid-pour-complete.mp3`,
+  pourStart: `${ROOT}/audio/sfx/liquid-pour-start.mp3`,
+  select: `${ROOT}/audio/sfx/tube-select.mp3`,
+  undo: `${ROOT}/audio/sfx/undo.mp3`,
+  victory: `${ROOT}/audio/sfx/victory.mp3`,
 } as const;
 
 const SOUND_IDS = {

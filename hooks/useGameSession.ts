@@ -9,16 +9,13 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import {
+import type {
   GameSDK,
-  type GameState,
-  type GameResult,
+  GameState,
+  GameResult,
 } from "@/core/game-sdk";
 
-import {
-  GameLoader,
-  type GameRegistryEntry,
-} from "@/core/game-loader";
+import type { GameRegistryEntry } from "@/core/game-loader";
 
 import type { AnalogInput } from "@/types/game-input";
 
@@ -148,6 +145,23 @@ export function useGameSession(
 
     const initialize = async () => {
       try {
+        // Keep runtime managers out of the idle menu's eager imports.
+        // Load both runtime chunks only when a game session is requested.
+        const [{ GameSDK: RuntimeGameSDK }, { GameLoader }] =
+          await Promise.all([
+            import("@/core/game-sdk/GameSDK"),
+            import("@/core/game-loader/GameLoader"),
+          ]);
+
+        if (!active || controller.signal.aborted) {
+          return;
+        }
+
+        // Retry still clears a failed factory before reloading the game.
+        if (attempt > 0) {
+          GameLoader.clearCache(entry.id);
+        }
+
         const loaded = await GameLoader.load(
           entry.id,
           {
@@ -168,7 +182,7 @@ export function useGameSession(
         // identity to preserve previous scores.
         let session: GameSDK;
         try {
-          session = new GameSDK({
+          session = new RuntimeGameSDK({
           gameId: entry.slug,
           container,
           autoPauseOnBlur:
@@ -394,8 +408,6 @@ export function useGameSession(
   const retry = useCallback(() => {
     resetInput();
 
-    GameLoader.clearCache(entry.id);
-
     setSnapshot({
       ...INITIAL_SNAPSHOT,
       state: "initializing",
@@ -404,7 +416,7 @@ export function useGameSession(
     setRequested(true);
 
     setAttempt((previous) => previous + 1);
-  }, [entry.id, resetInput]);
+  }, [resetInput]);
 
   const toggleSound = useCallback(() => {
     const sdk = sdkRef.current;

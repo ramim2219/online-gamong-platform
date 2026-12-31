@@ -41,6 +41,7 @@ export default function GameLaunchLink({
   return (
     <Link
       href={href}
+      prefetch={false}
       aria-label={ariaLabel}
       className={className}
       onClick={handleClick}
